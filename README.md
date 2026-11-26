@@ -6,6 +6,7 @@ Submission for the Marico × IIT Madras case study. **Asha** is an AI sales rep 
 
 | Deliverable | Where |
 |---|---|
+| **Live demo** | **https://marico-agent.vercel.app** (use Chrome or Edge, allow the microphone) |
 | Working prototype and source code | [`marico-agent/`](marico-agent/README.md) |
 | Solution presentation (5 slides) | [`deck/Solution_Presentation.pptx`](deck/Solution_Presentation.pptx) · [PDF](deck/Solution_Presentation.pdf) |
 | Scalability approach (3 slides) | [`deck/Scalability_Approach.pptx`](deck/Scalability_Approach.pptx) · [PDF](deck/Scalability_Approach.pdf) |
