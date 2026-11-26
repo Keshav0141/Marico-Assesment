@@ -149,6 +149,8 @@
         <span id="activity"></span>
         <span style="flex:1"></span>
         <label class="chk"><input type="checkbox" id="tts" checked> speak replies</label>
+        <label class="chk">voice <select id="voiceMode" title="Natural = Gemini cloud voice; Device = this browser's built-in voice">
+          <option value="auto">Auto</option><option value="cloud">Natural (cloud)</option><option value="device">Device</option></select></label>
         <label class="chk"><input type="checkbox" id="hands" checked> hands-free</label>
         <label class="chk">mic language <select id="lang"></select></label>
       </div>
@@ -334,7 +336,7 @@ $('#hang').onclick = () => endCall('Hung up.');
 async function endCall(note){
   if (!call) return;
   const id = call; call = null;
-  stopListening(); speechSynthesis.cancel(); stopTimer(); setActivity('');
+  stopListening(); stopSpeaking(); stopTimer(); setActivity('');
   try { const r = await api(`/api/calls/${id}/hangup`, {method:'POST', body: JSON.stringify({state_token: stateToken})}); render({state:r.state, events:[]}); lastState = r.state; } catch(e){}
   recordCall();
   addMsg('sys', note);
@@ -431,25 +433,49 @@ function pickVoice(code){
   const best = voices.map(v => [score(v), v]).filter(x => x[0] > 0).sort((a,b) => b[0]-a[0])[0];
   return best ? best[1] : null;
 }
+function useCloud(){ const m = $('#voiceMode').value; return m === 'cloud' || (m === 'auto' && !pickVoice(langCode)); }
 function updateVoiceNote(){
-  if (!voices.length) { $('#voiceNote').textContent = ''; return; }
   const name = Object.keys(LANGS).find(k => LANGS[k] === langCode) || langCode;
   const v = pickVoice(langCode);
-  $('#voiceNote').textContent = v ? `🔊 Voice: ${v.name}` : `🔇 No ${name} voice on this device: replies are shown as text. Microsoft Edge has natural voices for most Indian languages.`;
+  $('#voiceNote').textContent = useCloud()
+    ? `☁️ Natural cloud voice (Gemini TTS)${v ? '' : ` — this device has no ${name} voice`}. Adds ~3–5 s per reply.`
+    : `🔊 Device voice: ${v ? v.name : 'browser default'}`;
+}
+let currentAudio = null;
+function stopSpeaking(){ speechSynthesis.cancel(); if (currentAudio){ currentAudio.pause(); currentAudio = null; } }
+function speakDevice(text, voice, done){
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = langCode; if (voice) u.voice = voice; u.rate = 1.02;
+  u.onend = done; u.onerror = done;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+async function speakCloud(text, done){
+  try {
+    const r = await fetch('/api/tts', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text})});
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+    const url = URL.createObjectURL(await r.blob());
+    const a = new Audio(url); currentAudio = a;
+    a.onended = () => { URL.revokeObjectURL(url); currentAudio = null; done(); };
+    a.onerror = () => { currentAudio = null; done(); };
+    await a.play();
+  } catch(e){
+    $('#voiceNote').textContent = '⚠️ Cloud voice unavailable (' + e.message + '). Using the device voice if there is one.';
+    const v = pickVoice(langCode) || (/^[\u0000-\u007F₹]*$/.test(text) ? pickVoice('en-IN') : null);
+    if (v) speakDevice(text, v, done); else done();
+  }
 }
 function agentSays(text, ended){
   return new Promise(resolve => {
     if (!text) return resolve();
     const bubble = addMsg('agent', text);
-    const v = pickVoice(langCode);
-    const after = () => { bubble.classList.remove('speaking'); setActivity(''); if ($('#hands').checked && call && !ended && !labRunning) startListening(); resolve(); };
-    if (!$('#tts').checked || !v){ setTimeout(after, labRunning ? 700 : 0); return; }
-    stopListening();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = langCode; u.voice = v; u.rate = 1.02;
-    u.onend = after; u.onerror = after;
+    let finished = false;
+    const after = () => { if (finished) return; finished = true; bubble.classList.remove('speaking'); setActivity('');
+      if ($('#hands').checked && call && !ended && !labRunning) startListening(); resolve(); };
+    if (!$('#tts').checked){ setTimeout(after, labRunning ? 700 : 0); return; }
+    stopListening(); stopSpeaking();
     bubble.classList.add('speaking'); setActivity('speak');
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    if (useCloud()) speakCloud(text, after);
+    else speakDevice(text, pickVoice(langCode), after);
   });
 }
 
@@ -475,6 +501,7 @@ function startListening(){
 function stopListening(){ if (rec && listening){ try{rec.abort()}catch(e){} } listening=false; $('#mic').classList.remove('on'); if ($('#activity').textContent.startsWith('Listening')) setActivity(''); }
 $('#mic').onclick = () => listening ? stopListening() : startListening();
 $('#lang').onchange = () => { langCode = $('#lang').value; updateVoiceNote(); };
+$('#voiceMode').onchange = updateVoiceNote;
 
 // ---------------------------------------------------------------- per-browser call results
 const KPI_KEY = 'gt-agent-calls-v1';

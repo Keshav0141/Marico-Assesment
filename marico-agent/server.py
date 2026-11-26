@@ -9,7 +9,7 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -161,6 +161,22 @@ def hangup(call_id: str, body: Hangup | None = None):
     log = agent.finish() if not getattr(agent, "_logged", False) else None
     agent._logged = True
     return {"call_log": log, "state": agent.session.state()}
+
+
+# ------------------------------------------------------------------------ cloud voice
+class TTSReq(BaseModel):
+    text: str
+
+
+@app.post("/api/tts")
+def tts(body: TTSReq):
+    """Natural voice for devices with no local voice for the call language (Gemini TTS)."""
+    from agent.tts import synthesize
+    try:
+        wav = synthesize(body.text)
+    except Exception as e:
+        raise HTTPException(503, f"Cloud voice unavailable: {e}")
+    return Response(wav, media_type="audio/wav", headers={"Cache-Control": "private, max-age=3600"})
 
 
 # ------------------------------------------------------------------------ Scenario Lab
