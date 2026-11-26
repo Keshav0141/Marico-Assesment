@@ -1,5 +1,7 @@
 # AI-Powered General Trade Telecalling Agent
 
+**Aryan Prasad · Roll No. DA25M007**
+
 Submission for the Marico × IIT Madras case study. **Asha** is an AI sales rep that phones a General Trade retailer and talks in the retailer's language. It recommends products from their purchase history and live distributor stock, captures the order, reads it back, and writes a confirmed, structured order for the distributor's order system.
 
 | Deliverable | Where |

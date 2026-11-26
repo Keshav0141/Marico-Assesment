@@ -21,7 +21,8 @@ const THEME = {
 };
 const HEX = THEME.colors;
 const W = 13.333, H = 7.5;
-const FOOT = "AI Telecalling Agent for General Trade  ·  Marico × IIT Madras case study";
+const AUTHOR = "Aryan Prasad  ·  Roll No. DA25M007";
+const FOOT = "Aryan Prasad (DA25M007)  ·  AI Telecalling Agent for General Trade  ·  Marico × IIT Madras case study";
 const DEVA = "Nirmala UI"; // Windows font with Devanagari glyphs
 
 async function iconPng(name, color = "FFFFFF") {
@@ -34,7 +35,7 @@ function makePres(title) {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_WIDE";
   pres.title = title;
-  pres.author = "Case study submission";
+  pres.author = "Aryan Prasad (DA25M007)";
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   const C = pres.SchemeColor;
   pres.defineSlideMaster({
@@ -91,6 +92,7 @@ async function buildSolution(file) {
   let s = pres.addSlide({ masterName: "Title Dark", sectionTitle: "Solution" });
   s.addText("Asha: an AI sales rep that calls, recommends and books General Trade orders", { placeholder: "title" });
   s.addText("Calls each due retailer in their language, uses their purchase history and live distributor stock, and writes a confirmed order straight into the distributor OMS.", { placeholder: "body" });
+  s.addText(AUTHOR, { x: 0.6, y: 4.25, w: 7.0, h: 0.4, fontSize: 16, bold: true, color: C.accent2, margin: 0, isTextBox: true });
   // real call excerpt
   card(s, C, { x: 8.35, y: 0.55, w: 4.4, h: 3.35, fill: C.background1, name: "Call excerpt card" });
   s.addText("Real call · Gemini Flash-Lite (free tier)", { x: 8.6, y: 0.7, w: 4.0, h: 0.35, fontSize: 11, bold: true, color: C.accent5, margin: 0, isTextBox: true });
