@@ -61,6 +61,7 @@ class CallSession:
     events: list[dict] = field(default_factory=list)    # tool trace for the UI
     outcome: str | None = None
     ended: bool = False
+    turn: int = 0                           # retailer turn number (0 = opening)
 
     def __post_init__(self):
         self.r = self.store.retailer(self.retailer_id)
@@ -90,7 +91,7 @@ class CallSession:
 
     # ------------------------------------------------- (de)serialisation for serverless
     _FIELDS = ("call_id", "started_at", "identity", "language", "order_version", "readback_version", "order_status",
-               "order_record", "cross_sell_offered", "records", "events", "outcome", "ended")
+               "order_record", "cross_sell_offered", "records", "events", "outcome", "ended", "turn")
 
     def to_dict(self) -> dict:
         d = {k: getattr(self, k) for k in self._FIELDS}
@@ -114,7 +115,7 @@ class CallSession:
                 res = fn(**(args or {}))
             except TypeError as e:
                 res = {"ok": False, "error": f"Bad arguments: {e}"}
-        self.events.append({"tool": name, "args": args, "result": res})
+        self.events.append({"tool": name, "args": args, "result": res, "turn": self.turn})
         return res
 
     def _need_identity(self) -> dict | None:

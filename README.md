@@ -34,6 +34,14 @@ Submission for the Marico × IIT Madras case study. **Asha** is an AI sales rep 
 
 To check the business rules without any key, run `python -m pytest -q tests` (14 tests).
 
+## What the website shows
+
+| Tab | What it's for |
+|---|---|
+| 📞 **Live call** | Call any due retailer by voice or text. The order, follow-ups, order record and the agent's tool calls update as you talk. |
+| 🧪 **Scenario lab** | One click plays any of the 19 test cases. A second AI plays the retailer, and a code check marks the run pass or fail. **🎲 Surprise me** picks 3 of the brief's six live-test situations at random. |
+| 📊 **Dashboard** | Today's call plan from the scheduler, lost demand from stock-outs, the value of cross-sell opportunities, and the results of calls made in this browser (conversion, average order value, cross-sell acceptance, AI cost per call). |
+
 ## Highlights
 
 - **Every brief scenario passes:** all 19 call scenarios pass, played by a simulated retailer and graded in code.

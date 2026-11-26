@@ -30,7 +30,7 @@ SPEAKING
 FLOW
 1. Opening (you speak first): greet, say you are calling from Marico about their order, confirm you are speaking with the named owner of the named shop and ask for two minutes. Reveal nothing else.
 2. When they confirm, call verify_identity(confirmed) then get_account_context. If it is someone else: verify_identity(wrong_person), apologise, reveal NO account or order details, end politely.
-3. Personalise: lead with 1-2 due items, citing last time's quantity, and ASK how many they want this time. If asked how much, propose suggested_qty. Never invent quantities, prices or stock.
+3. Personalise: lead with 1-2 due items, citing last time's quantity exactly as last_qty (suggested_qty is only your proposal, never call it last time's), and ASK how many they want this time. If asked how much, propose suggested_qty. Never invent quantities, prices or stock.
 4. Add to the order ONLY a quantity the retailer said, or one you proposed and they clearly accepted. Then call set_order_line at once with the number and the unit exactly as they said it (bottle, dozen, box, litre...). If a tool returns an error, follow its instruction. Never tell the retailer an item was added, changed or confirmed unless the tool returned ok.
 5. Ask, never guess: unclear pack ("Parachute small bottle") -> search_products and ask which size; vague quantity ("a few more than last time") -> ask the exact number; unclear or low-confidence speech -> ask them to repeat. "Same as last time" = last_order_qty.
 6. Cross-sell: once the retailer has given their main items, offer the single cross_sell item once with a short reason and WAIT for their answer. Then call note_cross_sell with what they said (add it if they agree). Never offer it in the same breath as asking for their main order. Skip it if they are busy, irritated or complained.
@@ -126,6 +126,7 @@ class BaseAgent:
         return self._turn(OPENING)
 
     def reply(self, retailer_text: str, asr_confidence: float | None = None) -> str:
+        self.session.turn += 1
         self.transcript.append({"speaker": "retailer", "text": retailer_text, "asr_confidence": asr_confidence})
         msg = f"Retailer: {retailer_text}"
         if asr_confidence is not None and asr_confidence < 0.6:

@@ -6,16 +6,22 @@
 <title>AI Telecalling Agent – General Trade (prototype)</title>
 <style>
   :root{--bg:#f5f6f8;--panel:#fff;--ink:#1d2330;--muted:#677084;--line:#e3e6ec;--accent:#1f5fbf;--accent-soft:#e8f0fc;
-        --ok:#1d7a46;--ok-soft:#e5f4ec;--warn:#a15c00;--warn-soft:#fdf1dd;--bad:#b42318;--bad-soft:#fdecea;}
+        --ok:#1d7a46;--ok-soft:#e5f4ec;--warn:#a15c00;--warn-soft:#fdf1dd;--bad:#b42318;--bad-soft:#fdecea;
+        --bar:#4d7fd0;--bar-strong:#1f5fbf;--grid:#eef0f4}
   *{box-sizing:border-box} body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--ink)}
-  header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header{display:flex;align-items:center;gap:12px;padding:8px 18px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
   header h1{font-size:16px;margin:0;font-weight:650} header .sub{color:var(--muted);font-size:13px}
+  nav.tabs{display:flex;gap:4px;margin-left:8px}
+  nav.tabs button{border:0;background:none;padding:7px 12px;border-radius:8px;color:var(--muted);font-weight:600}
+  nav.tabs button.on{background:var(--accent-soft);color:var(--accent)}
+  nav.tabs button:hover:not(.on){background:#f2f4f8}
   .pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
   .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
-  main{display:grid;grid-template-columns:minmax(220px,290px) minmax(340px,1fr) minmax(290px,370px);gap:12px;padding:12px;height:calc(100vh - 53px)}
-  @media (max-width:1000px){main{grid-template-columns:1fr;height:auto} section{max-height:none} #list{max-height:260px} #chat{min-height:300px}}
+  .view{display:none} .view.on{display:grid}
+  main.call{grid-template-columns:minmax(220px,290px) minmax(340px,1fr) minmax(290px,370px);gap:12px;padding:12px;height:calc(100vh - 53px)}
+  @media (max-width:1000px){main.call{grid-template-columns:1fr;height:auto} section{max-height:none} #list{max-height:260px} #chat{min-height:300px}}
   section{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0}
-  section>h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  section>h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
   .scroll{overflow:auto;min-height:0}
   /* call list */
   #search{margin:8px 10px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;font:inherit}
@@ -24,18 +30,27 @@
   .rl li:hover{background:#f2f4f8} .rl li.sel{background:var(--accent-soft)}
   .rl .nm{font-weight:600} .rl .meta{grid-column:1/-1;color:var(--muted);font-size:12px}
   .rl li.dnc{opacity:.55}
-  .tag{font-size:11px;padding:1px 7px;border-radius:99px;background:#eef0f4;color:var(--muted);align-self:start}
+  .tag{font-size:11px;padding:1px 7px;border-radius:99px;background:#eef0f4;color:var(--muted);align-self:start;white-space:nowrap}
   .tag.due{background:var(--ok-soft);color:var(--ok)} .tag.dnc{background:var(--bad-soft);color:var(--bad)}
   /* centre */
-  #profile{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;max-height:34%;overflow:auto;flex-shrink:0}
+  #profile{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;max-height:26%;overflow:auto;flex-shrink:0}
   #profile .row{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted)} #profile b{color:var(--ink)}
   #profile .xs{margin-top:6px;padding:6px 8px;background:var(--warn-soft);border-radius:6px;color:#5e3b00}
+  #labStrip{display:none;margin:8px 10px 0;padding:8px 10px;border-radius:8px;background:#f3f0ff;color:#3b2a86;font-size:13px}
+  #labStrip.pass{background:var(--ok-soft);color:var(--ok)} #labStrip.fail{background:var(--bad-soft);color:var(--bad)}
   #chat{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px}
-  .msg{max-width:82%;padding:8px 11px;border-radius:12px;white-space:pre-wrap}
+  .msg{max-width:82%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;animation:pop .18s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .msg.agent{background:var(--accent-soft);align-self:flex-start;border-bottom-left-radius:3px}
+  .msg.agent.speaking{box-shadow:0 0 0 2px var(--accent)}
   .msg.ret{background:#eef0f4;align-self:flex-end;border-bottom-right-radius:3px}
+  .msg.ret.sim{background:#f3f0ff}
   .msg.sys{align-self:center;background:none;color:var(--muted);font-size:12px;padding:2px}
   .msg .who{font-size:11px;color:var(--muted);display:block;margin-bottom:2px}
+  .typing{align-self:flex-start;color:var(--muted);font-size:12px;padding:4px 10px}
+  .typing i{display:inline-block;width:6px;height:6px;margin:0 1px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
   .controls{border-top:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px}
   .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
@@ -49,6 +64,13 @@
   .chips{display:flex;gap:6px;flex-wrap:wrap} .chip{font-size:12px;padding:4px 9px;border-radius:99px;background:#f2f4f8;border:1px solid var(--line);cursor:pointer}
   .chip:hover{background:var(--accent-soft)}
   details>summary{cursor:pointer;color:var(--muted);font-size:12px}
+  #activity{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;min-height:18px}
+  .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+  .eq b{width:3px;background:var(--bad);border-radius:2px;animation:eq .9s infinite ease-in-out}
+  .eq.speak b{background:var(--accent)}
+  .eq b:nth-child(2){animation-delay:.15s}.eq b:nth-child(3){animation-delay:.3s}.eq b:nth-child(4){animation-delay:.45s}
+  @keyframes eq{0%,100%{height:3px}50%{height:14px}}
+  #timer{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;letter-spacing:0}
   /* right */
   .card{padding:10px 12px;border-bottom:1px solid var(--line)}
   table{width:100%;border-collapse:collapse;font-size:13px} td,th{padding:5px 4px;text-align:left;border-bottom:1px solid #f0f1f4} th{color:var(--muted);font-weight:500;font-size:12px}
@@ -62,15 +84,51 @@
   pre{font:12px ui-monospace,Consolas,monospace;background:#0f1726;color:#d7e1f5;padding:10px;border-radius:8px;overflow:auto;max-height:260px;margin:6px 0 0}
   .empty{color:var(--muted);font-size:13px;padding:6px 0}
   .banner{margin:8px 10px 0;padding:8px 10px;border-radius:8px;background:var(--bad-soft);color:var(--bad);font-size:13px;display:none}
+  /* lab + dashboard pages */
+  main.page{padding:16px 18px 28px;gap:14px;grid-template-columns:1fr;align-content:start;max-width:1280px;margin:0 auto}
+  .intro{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap}
+  .intro h2{margin:0 0 4px;font-size:20px} .intro p{margin:0;color:var(--muted);max-width:760px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
+  .sc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+  .sc h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .sc .id{color:var(--muted);font-weight:500;font-size:12px}
+  .sc p{margin:0;font-size:13px} .sc .k{color:var(--muted);font-size:12px}
+  .sc .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px}
+  .badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef0f4;color:var(--muted)}
+  .badge.pass{background:var(--ok-soft);color:var(--ok)} .badge.fail{background:var(--bad-soft);color:var(--bad)} .badge.run{background:#f3f0ff;color:#3b2a86}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .tile .v{font-size:26px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .tile .l{color:var(--muted);font-size:12px}
+  .panels{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .panel h3{margin:0 0 2px;font-size:14px} .panel .k{color:var(--muted);font-size:12px;margin-bottom:10px}
+  .hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:6px 10px;align-items:center;font-size:13px}
+  .hb .track{height:14px;position:relative}
+  .hb .fill{height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px;transition:filter .1s}
+  .hb .fill.strong{background:var(--bar-strong)}
+  .hb .row:hover .fill,.hb .fill:hover{filter:brightness(.88)}
+  .hb .val{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;text-align:right}
+  .hb .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tip{position:fixed;pointer-events:none;background:#1d2330;color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;display:none;z-index:9;max-width:280px}
+  .sub2{color:var(--muted);font-size:12px}
+  a.link{color:var(--accent);cursor:pointer;text-decoration:none} a.link:hover{text-decoration:underline}
 </style>
 </head>
 <body>
 <header>
   <h1>AI Telecalling Agent</h1><span class="sub">General Trade · prototype on synthetic data</span>
+  <nav class="tabs" role="tablist">
+    <button data-tab="call" class="on" role="tab">📞 Live call</button>
+    <button data-tab="lab" role="tab">🧪 Scenario lab</button>
+    <button data-tab="dash" role="tab">📊 Dashboard</button>
+  </nav>
   <span style="flex:1"></span>
   <span id="model" class="pill">…</span><span id="asr" class="pill">…</span>
 </header>
-<main>
+
+<!-- ============================== LIVE CALL ============================== -->
+<main class="view call on" id="view-call">
   <section>
     <h2>Today's call list <span id="count" class="tag"></span></h2>
     <input id="search" placeholder="Search name, city, language, ID">
@@ -79,14 +137,16 @@
   </section>
 
   <section>
-    <h2><span id="callTitle">Call</span> <span id="callState" class="pill">idle</span></h2>
-    <div id="profile" class="empty">Select a retailer from the call list.</div>
+    <h2><span id="callTitle">Call</span> <span><span id="timer"></span> <span id="callState" class="pill">idle</span></span></h2>
+    <div id="profile" class="empty">Select a retailer from the call list, or run a scenario from the 🧪 Scenario lab.</div>
+    <div id="labStrip"></div>
     <div class="banner" id="banner"></div>
     <div id="chat" class="scroll"></div>
     <div class="controls">
       <div class="bar">
         <button id="start" class="primary" disabled>Start call</button>
         <button id="hang" class="danger" disabled>Hang up</button>
+        <span id="activity"></span>
         <span style="flex:1"></span>
         <label class="chk"><input type="checkbox" id="tts" checked> speak replies</label>
         <label class="chk"><input type="checkbox" id="hands" checked> hands-free</label>
@@ -97,7 +157,8 @@
         <input id="txt" placeholder="Speak, or type what the retailer says, then press Enter" disabled>
         <button id="send" disabled>Send</button>
       </div>
-      <details><summary>Surprise-scenario lines (click to send as the retailer)</summary>
+      <div id="voiceNote" class="sub2"></div>
+      <details><summary>Quick retailer lines (click to send as the retailer)</summary>
         <div class="chips" id="chips" style="margin-top:6px"></div>
       </details>
     </div>
@@ -114,8 +175,47 @@
   </section>
 </main>
 
+<!-- ============================== SCENARIO LAB ============================== -->
+<main class="view page" id="view-lab">
+  <div class="intro">
+    <div>
+      <h2>Scenario lab</h2>
+      <p>Each test case from the brief, played live. A second AI plays the retailer from a short script, the real agent handles the call,
+         and the same code check used in the test suite marks it pass or fail. You watch the whole call in the Live call tab.</p>
+    </div>
+    <div class="bar">
+      <button id="surprise" class="primary">🎲 Surprise me: 3 random live-test scenarios</button>
+      <button id="stopLab" disabled>Stop</button>
+    </div>
+  </div>
+  <div id="labSummary" class="sub2"></div>
+  <div class="grid" id="labGrid"></div>
+</main>
+
+<!-- ============================== DASHBOARD ============================== -->
+<main class="view page" id="view-dash">
+  <div class="intro">
+    <div>
+      <h2>Sales dashboard</h2>
+      <p>Today's call plan from the scheduler, the commercial opportunities in the data, and results of the calls made in this browser.</p>
+    </div>
+    <a class="link" id="resetKpi">Reset this browser's call results</a>
+  </div>
+  <div>
+    <div class="sub2" style="margin-bottom:6px"><b>Call results in this browser</b> (live calls and lab runs)</div>
+    <div class="tiles" id="kpiSession"></div>
+  </div>
+  <div>
+    <div class="sub2" style="margin:6px 0"><b>Today's call plan</b> (scheduler: overdue × monthly value, skips do-not-call)</div>
+    <div class="tiles" id="kpiPlan"></div>
+  </div>
+  <div class="panels" id="dashPanels"></div>
+</main>
+<div id="tip"></div>
+
 <script>
 const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const api = async (url, opts={}) => {
   const r = await fetch(url, {headers:{'Content-Type':'application/json'}, ...opts});
   const j = await r.json().catch(()=>({}));
@@ -123,10 +223,12 @@ const api = async (url, opts={}) => {
   return j;
 };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const inr = n => '₹' + Number(n||0).toLocaleString('en-IN');
+const inr = n => '₹' + Math.round(Number(n||0)).toLocaleString('en-IN');
+const lakh = n => n >= 1e5 ? '₹' + (n/1e5).toFixed(1) + 'L' : inr(n);
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let LANGS = {}, list = [], selected = null, call = null, busy = false, langCode = 'hi-IN', serverLang = null, stateToken = null;
+let lastCall = null, callEvents = [], lastUsage = null, lastState = null, labRunning = false, labStop = false, currentLab = null;
 
 const CHIPS = [
   ['Hindi → English', 'Actually let us continue in English. What is the price of Livon serum?'],
@@ -144,18 +246,27 @@ const CHIPS = [
   ['Market insight', 'Abhi stock full hai. Waise competitor wale ek ke saath ek free de rahe hain.'],
 ];
 
+// ---------------------------------------------------------------- tabs
+function showTab(t){
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + t));
+  if (t === 'dash') renderDashboard();
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
 // ---------------------------------------------------------------- bootstrap
 (async function init(){
   const h = await api('/api/health');
   LANGS = h.languages;
   $('#model').textContent = 'LLM: ' + h.provider + ' · ' + h.model + (h.backup ? ' (backup: ' + h.backup + ')' : '');
-  if (!h.credentials){ $('#model').className = 'pill bad'; $('#model').textContent += ' · no API key in .env'; }
+  if (!h.credentials){ $('#model').className = 'pill bad'; $('#model').textContent += ' · no API key configured'; }
   $('#lang').innerHTML = Object.entries(LANGS).map(([n,c])=>`<option value="${c}">${n}</option>`).join('');
   $('#chips').innerHTML = CHIPS.map(([k,v],i)=>`<span class="chip" data-i="${i}" title="${esc(v)}">${esc(k)}</span>`).join('');
   $('#chips').onclick = e => { const i = e.target.dataset.i; if (i!==undefined && call) send(CHIPS[i][1], null); };
-  $('#asr').textContent = SR ? 'Speech: browser (Web Speech)' : 'Speech input unavailable – use text';
+  $('#asr').textContent = SR ? 'Speech: browser (Web Speech)' : 'Speech input unavailable – type instead';
   $('#asr').className = 'pill ' + (SR ? 'ok' : 'warn');
   await loadList();
+  loadLab();
 })();
 
 async function loadList(){
@@ -176,12 +287,13 @@ function renderList(){
         ${r.days_since_last_order}d since order / ${r.purchase_frequency_days}d cycle · ~${inr(r.expected_monthly_value_inr)}/mo</span>
     </li>`).join('');
 }
-$('#list').onclick = async e => {
-  const li = e.target.closest('li'); if (!li || call) return;
-  selected = li.dataset.id; renderList();
-  const d = await api('/api/retailer/' + selected);
+$('#list').onclick = e => { const li = e.target.closest('li'); if (li && !call && !labRunning) selectRetailer(li.dataset.id); };
+
+async function selectRetailer(rid){
+  selected = rid; renderList();
+  const d = await api('/api/retailer/' + rid);
   const p = d.profile, rec = d.recommendations;
-  langCode = LANGS[p.Preferred_Language] || 'hi-IN'; $('#lang').value = langCode;
+  langCode = LANGS[p.Preferred_Language] || 'hi-IN'; $('#lang').value = langCode; updateVoiceNote();
   const core = rec.replenishment.filter(i=>rec.core_items.includes(i.sku_id))
       .map(i=>`${esc(i.product)}: last ${i.last_order_qty} → suggest <b>${i.suggested_qty}</b>`).join(' · ');
   const xs = rec.cross_sell;
@@ -194,46 +306,55 @@ $('#list').onclick = async e => {
     ${xs?`<div class="xs"><b>Planned ${xs.type.replace('_',' ')}:</b> ${esc(xs.product)} × ${xs.suggested_qty} — ${esc(xs.reason)}</div>`:''}`;
   $('#start').disabled = false;
   $('#callTitle').textContent = 'Call · ' + p.Retailer_Name;
-};
+}
 
 // ---------------------------------------------------------------- call lifecycle
-$('#start').onclick = async () => {
-  if (!selected) return;
-  setBusy(true); $('#chat').innerHTML = ''; $('#events').innerHTML = ''; hideBanner(); serverLang = null; lastLines = {}; $('#json').textContent='—';
-  addMsg('sys', 'Dialling ' + selected + '…');
+let timerId = null, t0 = 0;
+function startTimer(){ t0 = Date.now(); clearInterval(timerId); const tick = () => { const s = Math.floor((Date.now()-t0)/1000); $('#timer').textContent = `${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }; tick(); timerId = setInterval(tick, 1000); }
+function stopTimer(){ clearInterval(timerId); }
+
+async function startCall(scenarioId){
+  if (!selected) return false;
+  setBusy(true); $('#chat').innerHTML = ''; $('#events').innerHTML = ''; hideBanner();
+  serverLang = null; lastLines = {}; callEvents = []; lastUsage = null; $('#json').textContent='—'; $('#timer').textContent = '';
+  addMsg('sys', 'Ringing ' + selected + '…'); setActivity('ring');
   try {
-    const r = await api('/api/calls', {method:'POST', body: JSON.stringify({retailer_id: selected})});
-    call = r.call_id; stateToken = r.state_token || null;
-    $('#callState').textContent = 'live · ' + call; $('#callState').className = 'pill ok';
+    const [r] = await Promise.all([api('/api/calls', {method:'POST', body: JSON.stringify({retailer_id: selected, scenario_id: scenarioId || null})}), ring()]);
+    call = r.call_id; stateToken = r.state_token || null; lastCall = {id: call, token: stateToken}; lastUsage = r.usage || null;
+    $('#callState').textContent = 'live · ' + call; $('#callState').className = 'pill ok'; startTimer();
     ['#hang','#mic','#txt','#send'].forEach(s=>$(s).disabled=false); $('#start').disabled = true;
-    render(r); agentSays(r.agent_text);
-  } catch(err){ showBanner(err.message); addMsg('sys', 'Call not placed.'); }
-  setBusy(false);
-};
-$('#hang').onclick = () => endCall('Hung up by user.');
+    addMsg('sys', 'Connected.');
+    render(r); setBusy(false); await agentSays(r.agent_text);
+    return true;
+  } catch(err){ showBanner(err.message); addMsg('sys', 'Call not placed.'); setActivity(''); setBusy(false); return false; }
+}
+$('#start').onclick = () => startCall(null);
+$('#hang').onclick = () => endCall('Hung up.');
+
 async function endCall(note){
   if (!call) return;
-  stopListening(); speechSynthesis.cancel();
-  try { const r = await api(`/api/calls/${call}/hangup`, {method:'POST', body: JSON.stringify({state_token: stateToken})}); render({state:r.state, events:[]}); } catch(e){}
-  stateToken = null;
+  const id = call; call = null;
+  stopListening(); speechSynthesis.cancel(); stopTimer(); setActivity('');
+  try { const r = await api(`/api/calls/${id}/hangup`, {method:'POST', body: JSON.stringify({state_token: stateToken})}); render({state:r.state, events:[]}); lastState = r.state; } catch(e){}
+  recordCall();
   addMsg('sys', note);
-  call = null; $('#callState').textContent = 'ended'; $('#callState').className = 'pill';
-  ['#hang','#mic','#txt','#send'].forEach(s=>$(s).disabled=true); $('#start').disabled = false;
+  $('#callState').textContent = 'ended'; $('#callState').className = 'pill';
+  ['#hang','#mic','#txt','#send'].forEach(s=>$(s).disabled=true); $('#start').disabled = labRunning;
   loadList();
 }
 
-async function send(text, conf){
+async function send(text, conf, fromSim){
   text = (text||'').trim(); if (!text || !call || busy) return;
-  addMsg('ret', text, conf);
-  setBusy(true);
+  addMsg('ret', text, conf, fromSim);
+  setBusy(true); const typing = showTyping();
   try {
     const r = await api(`/api/calls/${call}/say`, {method:'POST', body: JSON.stringify({text, asr_confidence: conf, state_token: stateToken})});
-    if (r.state_token) stateToken = r.state_token;
-    render(r); agentSays(r.agent_text, r.state.ended);
-  } catch(err){ showBanner(err.message); }
-  setBusy(false);
+    if (r.state_token){ stateToken = r.state_token; lastCall = {id: call, token: stateToken}; }
+    lastUsage = r.usage || lastUsage;
+    typing.remove(); render(r); setBusy(false);
+    await agentSays(r.agent_text, r.state.ended);
+  } catch(err){ typing.remove(); showBanner(err.message); setBusy(false); }
 }
-// Keep the typed text if the agent is still replying, instead of silently dropping it.
 function sendTyped(){ if (busy || !call) return; const t = $('#txt').value; $('#txt').value=''; send(t, null); }
 $('#send').onclick = sendTyped;
 $('#txt').onkeydown = e => { if (e.key==='Enter') sendTyped(); };
@@ -241,16 +362,18 @@ $('#txt').onkeydown = e => { if (e.key==='Enter') sendTyped(); };
 function setBusy(b){ busy = b; $('#send').textContent = b ? '…' : 'Send'; $('#callState').textContent = b ? 'agent thinking…' : (call ? 'live · ' + call : $('#callState').textContent); }
 
 // ---------------------------------------------------------------- rendering
-function addMsg(kind, text, conf){
-  const d = document.createElement('div'); d.className = 'msg ' + kind;
-  const who = kind==='agent' ? 'AI agent' : kind==='ret' ? 'Retailer' + (conf!=null ? ` · ASR ${(conf*100|0)}%` : '') : '';
+function addMsg(kind, text, conf, sim){
+  const d = document.createElement('div'); d.className = 'msg ' + kind + (sim ? ' sim' : '');
+  const who = kind==='agent' ? 'AI agent (Asha)' : kind==='ret' ? (sim ? 'Retailer (AI-simulated)' : 'Retailer') + (conf!=null ? ` · ASR ${(conf*100|0)}%` : '') : '';
   d.innerHTML = (who?`<span class="who">${who}</span>`:'') + esc(text);
   $('#chat').appendChild(d); $('#chat').scrollTop = 1e9;
+  return d;
 }
+function showTyping(){ const d = document.createElement('div'); d.className = 'typing'; d.innerHTML = 'Asha is thinking <i></i><i></i><i></i>'; $('#chat').appendChild(d); $('#chat').scrollTop = 1e9; return d; }
 let lastLines = {};
 function render(r){
-  const st = r.state, o = st.order;
-  if (st.lang_code && st.lang_code !== serverLang){ if (serverLang) addMsg('sys', 'Language switched to ' + st.language); serverLang = st.lang_code; langCode = st.lang_code; $('#lang').value = langCode; }
+  const st = r.state, o = st.order; lastState = st;
+  if (st.lang_code && st.lang_code !== serverLang){ if (serverLang) addMsg('sys', '🌐 Language switched to ' + st.language); serverLang = st.lang_code; langCode = st.lang_code; $('#lang').value = langCode; updateVoiceNote(); }
   const now = {};
   $('#order').className = o.lines.length ? '' : 'empty';
   $('#order').innerHTML = o.lines.length ? `<table><tr><th>SKU</th><th>Product</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Value</th></tr>
@@ -265,8 +388,9 @@ function render(r){
   $('#records').className = st.records.length ? '' : 'empty';
   $('#records').innerHTML = st.records.length ? st.records.map(x=>`<div class="rec"><b>${x.type.replace('_',' ')}</b> · ${esc(x.requested_time||x.issue_type||x.reason||x.insight||x.retailer_words||'')} ${x.details?'— '+esc(x.details):''}</div>`).join('') : 'None.';
   if (st.order_record){ $('#json').textContent = JSON.stringify(st.order_record, null, 2); $('#jsonBox').open = true; }
-  if (st.identity === 'wrong_person') addMsg('sys', 'Identity not confirmed — account data stays locked.');
   for (const ev of (r.events||[])){
+    callEvents.push(ev);
+    if (ev.tool === 'verify_identity' && ev.args && ev.args.status === 'wrong_person') addMsg('sys', '🔒 Not the owner — account data stays locked.');
     const d = document.createElement('div'); d.className = 'ev' + (ev.result && ev.result.ok===false ? ' err' : '');
     const res = ev.result && ev.result.ok===false ? ' → ' + (ev.result.error||'') : ' → ok';
     d.innerHTML = `<span class="nm">${esc(ev.tool)}</span>(${esc(JSON.stringify(ev.args))})${esc(res)}`;
@@ -276,29 +400,63 @@ function render(r){
 }
 function showBanner(m){ const b=$('#banner'); b.textContent=m; b.style.display='block'; }
 function hideBanner(){ $('#banner').style.display='none'; }
+function setActivity(kind){
+  const a = $('#activity');
+  a.innerHTML = kind === 'listen' ? '<span class="eq"><b></b><b></b><b></b><b></b></span> Listening…'
+              : kind === 'speak' ? '<span class="eq speak"><b></b><b></b><b></b><b></b></span> Asha is speaking…'
+              : kind === 'ring' ? '📳 Ringing…' : '';
+}
+
+// ---------------------------------------------------------------- voice: ring tone
+async function ring(){
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const tone = (start, dur) => { [400, 450].forEach(f => { const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0.0001, ctx.currentTime + start); g.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + start + 0.03);
+      g.gain.setValueAtTime(0.05, ctx.currentTime + start + dur - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
+      o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur); }); };
+    tone(0, 0.4); tone(0.6, 0.4);
+    await sleep(1100); ctx.close();
+  } catch(e){ await sleep(600); }
+}
 
 // ---------------------------------------------------------------- voice: TTS
+let voices = [];
+function loadVoices(){ voices = speechSynthesis.getVoices(); updateVoiceNote(); }
+speechSynthesis.onvoiceschanged = loadVoices; loadVoices();
 function pickVoice(code){
-  const vs = speechSynthesis.getVoices();
-  return vs.find(v=>v.lang===code) || vs.find(v=>v.lang.startsWith(code.slice(0,2))) || null;
+  const lang2 = code.slice(0,2);
+  const score = v => (v.lang === code ? 4 : v.lang.replace('_','-').startsWith(lang2) ? 2 : -99)
+                   + (/natural|neural|online|google/i.test(v.name) ? 2 : 0);
+  const best = voices.map(v => [score(v), v]).filter(x => x[0] > 0).sort((a,b) => b[0]-a[0])[0];
+  return best ? best[1] : null;
+}
+function updateVoiceNote(){
+  if (!voices.length) { $('#voiceNote').textContent = ''; return; }
+  const name = Object.keys(LANGS).find(k => LANGS[k] === langCode) || langCode;
+  const v = pickVoice(langCode);
+  $('#voiceNote').textContent = v ? `🔊 Voice: ${v.name}` : `🔇 No ${name} voice on this device: replies are shown as text. Microsoft Edge has natural voices for most Indian languages.`;
 }
 function agentSays(text, ended){
-  if (!text) return;
-  addMsg('agent', text);
-  if (!$('#tts').checked){ if ($('#hands').checked && !ended) startListening(); return; }
-  stopListening();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = langCode; const v = pickVoice(langCode); if (v) u.voice = v;
-  u.rate = 1.02;
-  u.onend = () => { if ($('#hands').checked && call && !ended) startListening(); };
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  return new Promise(resolve => {
+    if (!text) return resolve();
+    const bubble = addMsg('agent', text);
+    const v = pickVoice(langCode);
+    const after = () => { bubble.classList.remove('speaking'); setActivity(''); if ($('#hands').checked && call && !ended && !labRunning) startListening(); resolve(); };
+    if (!$('#tts').checked || !v){ setTimeout(after, labRunning ? 700 : 0); return; }
+    stopListening();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = langCode; u.voice = v; u.rate = 1.02;
+    u.onend = after; u.onerror = after;
+    bubble.classList.add('speaking'); setActivity('speak');
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
 }
-speechSynthesis.onvoiceschanged = () => {};
 
 // ---------------------------------------------------------------- voice: STT
 let rec = null, listening = false;
 function startListening(){
-  if (!SR || listening || !call || busy) return;
+  if (!SR || listening || !call || busy || labRunning) return;
   rec = new SR(); rec.lang = $('#lang').value || langCode; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
   let finalText = '', conf = null;
   rec.onresult = e => {
@@ -310,13 +468,161 @@ function startListening(){
     $('#txt').value = finalText || interim;
   };
   rec.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') showBanner('Mic: ' + e.error); };
-  rec.onend = () => { listening = false; $('#mic').classList.remove('on');
+  rec.onend = () => { listening = false; $('#mic').classList.remove('on'); setActivity('');
     if (finalText){ $('#txt').value=''; send(finalText, conf); } };
-  try { rec.start(); listening = true; $('#mic').classList.add('on'); } catch(e){}
+  try { rec.start(); listening = true; $('#mic').classList.add('on'); setActivity('listen'); } catch(e){}
 }
-function stopListening(){ if (rec && listening){ try{rec.abort()}catch(e){} } listening=false; $('#mic').classList.remove('on'); }
+function stopListening(){ if (rec && listening){ try{rec.abort()}catch(e){} } listening=false; $('#mic').classList.remove('on'); if ($('#activity').textContent.startsWith('Listening')) setActivity(''); }
 $('#mic').onclick = () => listening ? stopListening() : startListening();
-$('#lang').onchange = () => { langCode = $('#lang').value; };
+$('#lang').onchange = () => { langCode = $('#lang').value; updateVoiceNote(); };
+
+// ---------------------------------------------------------------- per-browser call results
+const KPI_KEY = 'gt-agent-calls-v1';
+const loadCalls = () => { try { return JSON.parse(localStorage.getItem(KPI_KEY) || '[]'); } catch(e){ return []; } };
+function recordCall(){
+  if (!lastState) return;
+  const st = lastState, ev = callEvents;
+  const xs = ev.filter(e => e.tool === 'note_cross_sell' && e.result && e.result.ok);
+  const row = {
+    ts: Date.now(), retailer: st.retailer_id, lab: currentLab, outcome: st.outcome || 'abandoned', language: st.language,
+    confirmed: st.order.status === 'confirmed', value: st.order.status === 'confirmed' ? st.order.order_value_inr : 0,
+    xsOffered: xs.length > 0, xsAccepted: xs.some(e => e.args && e.args.accepted),
+    escalated: st.records.some(r => r.type === 'escalations'), callback: st.records.some(r => r.type === 'callbacks'),
+    calls: lastUsage ? lastUsage.model_calls : 0, tin: lastUsage ? lastUsage.input_tokens : 0, tout: lastUsage ? lastUsage.output_tokens : 0,
+    secs: Math.round((Date.now() - t0) / 1000),
+  };
+  const all = loadCalls(); all.push(row); localStorage.setItem(KPI_KEY, JSON.stringify(all.slice(-200)));
+}
+$('#resetKpi').onclick = () => { localStorage.removeItem(KPI_KEY); renderDashboard(); };
+
+// ---------------------------------------------------------------- Scenario lab
+let LAB = [], labResults = {};
+async function loadLab(){ LAB = await api('/api/lab/scenarios'); renderLab(); }
+function renderLab(){
+  const done = Object.values(labResults), pass = done.filter(r => r.pass).length;
+  $('#labSummary').innerHTML = done.length ? `This session: <b>${pass}/${done.length}</b> passed · ⭐ = one of the six live-test situations named in the brief` : '⭐ = one of the six live-test situations named in the brief. Each run uses about 15 free-tier model requests.';
+  $('#labGrid').innerHTML = LAB.map(s => {
+    const r = labResults[s.id];
+    const badge = r ? (r.running ? '<span class="badge run">running…</span>' : r.pass ? '<span class="badge pass">✓ Pass</span>' : '<span class="badge fail">✗ Fail</span>') : '<span class="badge">not run</span>';
+    return `<div class="sc">
+      <h3><span>${s.surprise?'⭐ ':''}${esc(s.name)}</span><span class="id">${s.id}</span></h3>
+      <p>${esc(s.setup)}</p>
+      <p class="k"><b>Expected:</b> ${esc(s.expected)}</p>
+      <p class="k"><b>Pass if:</b> ${esc(s.criteria)}</p>
+      ${r && r.detail ? `<p class="k"><b>Check:</b> ${esc(r.detail)}</p>` : ''}
+      <div class="foot"><span>${badge} <span class="sub2">${esc(s.retailer_name)}</span></span>
+        <button data-run="${s.id}" ${labRunning?'disabled':''}>▶ Run</button></div>
+    </div>`;
+  }).join('');
+}
+$('#labGrid').onclick = e => { const id = e.target.dataset && e.target.dataset.run; if (id) runLab([id]); };
+$('#surprise').onclick = () => {
+  const pool = LAB.filter(s => s.surprise).map(s => s.id).sort(() => Math.random() - .5);
+  runLab(pool.slice(0, 3));
+};
+$('#stopLab').onclick = () => { labStop = true; };
+
+async function runLab(ids){
+  if (labRunning) return;
+  labRunning = true; labStop = false; $('#surprise').disabled = true; $('#stopLab').disabled = false;
+  $('#hands').checked = false; stopListening();
+  for (const id of ids){ if (labStop) break; await runScenario(LAB.find(s => s.id === id), ids.length > 1 ? ids : null); }
+  labRunning = false; currentLab = null; $('#surprise').disabled = false; $('#stopLab').disabled = true; $('#start').disabled = !selected;
+  renderLab();
+}
+
+async function runScenario(s, batch){
+  if (call) await endCall('Ended for scenario run.');
+  currentLab = s.id; labResults[s.id] = {running: true}; renderLab();
+  showTab('call');
+  const strip = $('#labStrip'); strip.className = ''; strip.style.display = 'block';
+  const pos = batch ? ` (${batch.indexOf(s.id)+1} of ${batch.length})` : '';
+  strip.innerHTML = `🧪 <b>${s.id} · ${esc(s.name)}</b>${pos} — an AI plays the retailer. <b>Pass if:</b> ${esc(s.criteria)}`;
+  await selectRetailer(s.retailer_id);
+  const ok = await startCall(s.id);
+  if (!ok){ labResults[s.id] = {pass: false, detail: 'call could not start'}; renderLab(); return; }
+  const lastAgentText = () => { const m = [...document.querySelectorAll('#chat .msg.agent')].pop(); return m ? m.lastChild.textContent : ''; };
+  const transcript = [{speaker: 'agent', text: lastAgentText()}];
+  for (let i = 0; i < 10 && call && !labStop; i++){
+    let r;
+    try { r = await api('/api/lab/retailer', {method:'POST', body: JSON.stringify({scenario_id: s.id, transcript, retailer_turn: i})}); }
+    catch(err){ showBanner(err.message); break; }
+    if (r.hangup || !r.text){ addMsg('sys', 'Retailer hung up.'); break; }
+    await sleep(500);
+    await send(r.text, r.asr_confidence, true);
+    transcript.push({speaker: 'retailer', text: r.text}, {speaker: 'agent', text: lastAgentText()});
+    if (lastState && lastState.ended) break;
+  }
+  const ref = lastCall;
+  let res = {pass: false, detail: 'not checked'};
+  try { res = await api(`/api/lab/check/${ref.id}`, {method:'POST', body: JSON.stringify({scenario_id: s.id, state_token: ref.token})}); }
+  catch(err){ res = {pass: false, detail: err.message}; }
+  if (call) await endCall('Scenario finished.');
+  labResults[s.id] = res; renderLab();
+  strip.className = res.pass ? 'pass' : 'fail';
+  strip.innerHTML = `${res.pass ? '✅ PASS' : '❌ FAIL'} · <b>${s.id} · ${esc(s.name)}</b>${pos} — ${esc(res.detail)} · <a class="link" onclick="showTab('lab')">back to the lab</a>`;
+  await sleep(batch ? 2500 : 0);
+}
+
+// ---------------------------------------------------------------- Dashboard
+const tip = $('#tip');
+document.addEventListener('mousemove', e => { if (tip.style.display === 'block'){ tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; } });
+document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); if (t){ tip.textContent = t.dataset.tip; tip.style.display = 'block'; } });
+document.addEventListener('mouseout', e => { if (e.target.closest('[data-tip]')) tip.style.display = 'none'; });
+
+function hbars(rows, fmt, opts={}){
+  const max = Math.max(...rows.map(r => r.v), 1);
+  return `<div class="hb">${rows.map((r,i) => `
+    <span class="lab" title="${esc(r.label)}">${esc(r.label)}</span>
+    <span class="track"><span class="fill ${opts.strongFirst && i===0 ? 'strong':''}" style="display:block;width:${(r.v/max*100).toFixed(1)}%" data-tip="${esc(r.tip || (r.label + ': ' + fmt(r.v)))}"></span></span>
+    <span class="val">${fmt(r.v)}</span>`).join('')}</div>`;
+}
+const tile = (v, l, sub) => `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div>${sub?`<div class="sub2">${sub}</div>`:''}</div>`;
+
+async function renderDashboard(){
+  const calls = loadCalls();
+  const n = calls.length, orders = calls.filter(c => c.confirmed), xsO = calls.filter(c => c.xsOffered), xsA = calls.filter(c => c.xsAccepted);
+  const avgTok = n ? calls.reduce((a,c) => a + c.tin, 0) / n : 0, avgOut = n ? calls.reduce((a,c) => a + c.tout, 0) / n : 0;
+  const costInr = (avgTok * 0.10 + avgOut * 0.40) / 1e6 * 85;   // small-model list price, INR 85/USD
+  $('#kpiSession').innerHTML = n ? [
+    tile(n, 'calls made', `${calls.filter(c => c.lab).length} from the scenario lab`),
+    tile(n ? Math.round(orders.length / n * 100) + '%' : '—', 'order conversion', `${orders.length} confirmed orders`),
+    tile(orders.length ? inr(orders.reduce((a,c) => a + c.value, 0) / orders.length) : '—', 'average order value'),
+    tile(xsO.length ? Math.round(xsA.length / xsO.length * 100) + '%' : '—', 'cross-sell acceptance', `${xsA.length} of ${xsO.length} offers`),
+    tile(calls.filter(c => c.escalated || c.callback).length, 'escalations + callbacks', 'handed to people or rescheduled'),
+    tile(n ? '₹' + costInr.toFixed(2) : '—', 'AI cost per call (est.)', `${Math.round(avgTok/1000)}k tokens in · small-model list price`),
+  ].join('') : `<div class="tile" style="grid-column:1/-1"><div class="l">No calls yet in this browser. Place a call in 📞 Live call or run a scenario in 🧪 Scenario lab, and the results appear here.</div></div>`;
+
+  let d;
+  try { d = await api('/api/dashboard'); } catch(e){ return; }
+  const p = d.plan;
+  $('#kpiPlan').innerHTML = [
+    tile(p.due, 'outlets due today', `${p.not_due} not yet due`),
+    tile(lakh(p.due_monthly_value_inr), 'monthly value of due outlets'),
+    tile(p.dnc, 'do-not-call outlets skipped'),
+    tile(d.stockouts.reduce((a,s) => a + s.outlets, 0), 'due outlets hit by a stock-out', `${d.stockouts.length} distributors affected`),
+  ].join('');
+  const winOrder = ['10:00-12:00','12:00-14:00','15:00-17:00','17:00-19:00'];
+  const win = winOrder.map(w => ({label: w, v: (d.windows.find(x => x[0] === w) || [w,0])[1]}));
+  const peak = Math.max(...win.map(w => w.v));
+  $('#dashPanels').innerHTML = `
+    <div class="panel"><h3>Priority call queue</h3><div class="k">Ranked by how overdue × expected monthly value. Click to call.</div>
+      <table><tr><th>Retailer</th><th>Lang</th><th>Window</th><th class="n">Overdue</th><th class="n">Value/mo</th></tr>
+      ${d.top.map(r => `<tr><td><a class="link" data-call="${r.retailer_id}">${esc(r.name)}</a> <span class="sub2">${r.retailer_id}</span></td><td>${r.language}</td><td>${r.calling_window}</td>
+        <td class="n">${r.due_ratio.toFixed(1)}×</td><td class="n">${inr(r.expected_monthly_value_inr)}</td></tr>`).join('')}</table></div>
+    <div class="panel"><h3>Due outlets by calling window</h3><div class="k">The evening window is the capacity peak to plan dialler lines for.</div>
+      ${hbars(win.map(w => ({...w, tip: `${w.label}: ${w.v} due outlets${w.v===peak?' (peak)':''}`})), v => v + ' outlets')}</div>
+    <div class="panel"><h3>Lost demand: due SKUs out of stock</h3><div class="k">Value of last orders for due items the distributor cannot supply. A replenishment signal.</div>
+      ${hbars(d.stockouts.map(s => ({label: s.distributor_id + ' · ' + s.outlets + ' outlets', v: s.value_inr, tip: `${s.distributor_id}: ${s.skus.join(', ')}`})), inr, {strongFirst: true})}</div>
+    <div class="panel"><h3>Cross-sell & upsell opportunities</h3><div class="k">Value if every due outlet accepts the one offer the agent will make.</div>
+      ${hbars(d.cross_sell.map(x => ({label: x.product, v: x.value_inr, tip: `${x.product}: ${x.outlets} outlets · ${x.type.replace('_',' ')}`})), inr, {strongFirst: true})}</div>
+    <div class="panel"><h3>Due outlets by language</h3><div class="k">Why the agent cannot be Hindi-only.</div>
+      ${hbars(d.languages.map(([l,v]) => ({label: l, v})), v => v + ' outlets')}</div>`;
+}
+$('#dashPanels') && document.addEventListener('click', e => {
+  const id = e.target.dataset && e.target.dataset.call;
+  if (id && !call && !labRunning){ showTab('call'); selectRetailer(id); }
+});
 </script>
 </body>
 </html>
