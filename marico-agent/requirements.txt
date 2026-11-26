@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pandas
+openpyxl
+openai
+anthropic   # optional: only for LLM_PROVIDER=claude
+pytest
+httpx

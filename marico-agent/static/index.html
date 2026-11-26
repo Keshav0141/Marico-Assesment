@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Telecalling Agent – General Trade (prototype)</title>
+<style>
+  :root{--bg:#f5f6f8;--panel:#fff;--ink:#1d2330;--muted:#677084;--line:#e3e6ec;--accent:#1f5fbf;--accent-soft:#e8f0fc;
+        --ok:#1d7a46;--ok-soft:#e5f4ec;--warn:#a15c00;--warn-soft:#fdf1dd;--bad:#b42318;--bad-soft:#fdecea;}
+  *{box-sizing:border-box} body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header h1{font-size:16px;margin:0;font-weight:650} header .sub{color:var(--muted);font-size:13px}
+  .pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+  .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  main{display:grid;grid-template-columns:minmax(220px,290px) minmax(340px,1fr) minmax(290px,370px);gap:12px;padding:12px;height:calc(100vh - 53px)}
+  @media (max-width:1000px){main{grid-template-columns:1fr;height:auto} section{max-height:none} #list{max-height:260px} #chat{min-height:300px}}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0}
+  section>h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .scroll{overflow:auto;min-height:0}
+  /* call list */
+  #search{margin:8px 10px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;font:inherit}
+  .rl{list-style:none;margin:0;padding:0 6px 8px}
+  .rl li{padding:8px;border-radius:8px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+  .rl li:hover{background:#f2f4f8} .rl li.sel{background:var(--accent-soft)}
+  .rl .nm{font-weight:600} .rl .meta{grid-column:1/-1;color:var(--muted);font-size:12px}
+  .rl li.dnc{opacity:.55}
+  .tag{font-size:11px;padding:1px 7px;border-radius:99px;background:#eef0f4;color:var(--muted);align-self:start}
+  .tag.due{background:var(--ok-soft);color:var(--ok)} .tag.dnc{background:var(--bad-soft);color:var(--bad)}
+  /* centre */
+  #profile{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;max-height:34%;overflow:auto;flex-shrink:0}
+  #profile .row{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted)} #profile b{color:var(--ink)}
+  #profile .xs{margin-top:6px;padding:6px 8px;background:var(--warn-soft);border-radius:6px;color:#5e3b00}
+  #chat{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:82%;padding:8px 11px;border-radius:12px;white-space:pre-wrap}
+  .msg.agent{background:var(--accent-soft);align-self:flex-start;border-bottom-left-radius:3px}
+  .msg.ret{background:#eef0f4;align-self:flex-end;border-bottom-right-radius:3px}
+  .msg.sys{align-self:center;background:none;color:var(--muted);font-size:12px;padding:2px}
+  .msg .who{font-size:11px;color:var(--muted);display:block;margin-bottom:2px}
+  .controls{border-top:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff} button.danger{color:var(--bad)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  #mic{width:44px;height:44px;border-radius:50%;font-size:18px;padding:0} #mic.on{background:var(--bad);border-color:var(--bad);color:#fff;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.45)}70%{box-shadow:0 0 0 10px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
+  #txt{flex:1;padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit;min-width:160px}
+  select{font:inherit;padding:5px;border-radius:7px;border:1px solid var(--line)}
+  label.chk{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:13px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap} .chip{font-size:12px;padding:4px 9px;border-radius:99px;background:#f2f4f8;border:1px solid var(--line);cursor:pointer}
+  .chip:hover{background:var(--accent-soft)}
+  details>summary{cursor:pointer;color:var(--muted);font-size:12px}
+  /* right */
+  .card{padding:10px 12px;border-bottom:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:13px} td,th{padding:5px 4px;text-align:left;border-bottom:1px solid #f0f1f4} th{color:var(--muted);font-weight:500;font-size:12px}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tr.flash{animation:flash 1.2s} @keyframes flash{from{background:#fff3c4}to{background:transparent}}
+  .total{display:flex;justify-content:space-between;font-weight:650;margin-top:6px}
+  .status{margin-top:6px;font-size:12px}
+  .rec{font-size:12px;padding:6px 8px;border-radius:6px;background:#f6f7f9;margin-top:6px}
+  .ev{font:12px ui-monospace,Consolas,monospace;padding:5px 8px;border-bottom:1px solid #f0f1f4;word-break:break-word}
+  .ev .nm{color:var(--accent);font-weight:600} .ev.err .nm{color:var(--bad)}
+  pre{font:12px ui-monospace,Consolas,monospace;background:#0f1726;color:#d7e1f5;padding:10px;border-radius:8px;overflow:auto;max-height:260px;margin:6px 0 0}
+  .empty{color:var(--muted);font-size:13px;padding:6px 0}
+  .banner{margin:8px 10px 0;padding:8px 10px;border-radius:8px;background:var(--bad-soft);color:var(--bad);font-size:13px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Telecalling Agent</h1><span class="sub">General Trade · prototype on synthetic data</span>
+  <span style="flex:1"></span>
+  <span id="model" class="pill">…</span><span id="asr" class="pill">…</span>
+</header>
+<main>
+  <section>
+    <h2>Today's call list <span id="count" class="tag"></span></h2>
+    <input id="search" placeholder="Search name, city, language, ID">
+    <label class="chk" style="margin:0 12px 6px"><input type="checkbox" id="showAll"> include not-due retailers</label>
+    <ul id="list" class="rl scroll"></ul>
+  </section>
+
+  <section>
+    <h2><span id="callTitle">Call</span> <span id="callState" class="pill">idle</span></h2>
+    <div id="profile" class="empty">Select a retailer from the call list.</div>
+    <div class="banner" id="banner"></div>
+    <div id="chat" class="scroll"></div>
+    <div class="controls">
+      <div class="bar">
+        <button id="start" class="primary" disabled>Start call</button>
+        <button id="hang" class="danger" disabled>Hang up</button>
+        <span style="flex:1"></span>
+        <label class="chk"><input type="checkbox" id="tts" checked> speak replies</label>
+        <label class="chk"><input type="checkbox" id="hands" checked> hands-free</label>
+        <label class="chk">mic language <select id="lang"></select></label>
+      </div>
+      <div class="bar">
+        <button id="mic" title="Talk (retailer)" disabled>🎤</button>
+        <input id="txt" placeholder="Speak, or type what the retailer says, then press Enter" disabled>
+        <button id="send" disabled>Send</button>
+      </div>
+      <details><summary>Surprise-scenario lines (click to send as the retailer)</summary>
+        <div class="chips" id="chips" style="margin-top:6px"></div>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <h2>Live order <span id="orderState" class="pill">draft</span></h2>
+    <div class="scroll" style="flex:1">
+      <div class="card"><div id="order" class="empty">No items yet.</div></div>
+      <div class="card"><b style="font-size:13px">Follow-ups</b><div id="records" class="empty">None.</div></div>
+      <div class="card"><details id="jsonBox"><summary>Structured order record (OMS payload)</summary><pre id="json">—</pre></details></div>
+      <div class="card" style="border:0"><details open><summary>Agent tool trace</summary><div id="events"></div></details></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const api = async (url, opts={}) => {
+  const r = await fetch(url, {headers:{'Content-Type':'application/json'}, ...opts});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.detail || r.statusText);
+  return j;
+};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inr = n => '₹' + Number(n||0).toLocaleString('en-IN');
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let LANGS = {}, list = [], selected = null, call = null, busy = false, langCode = 'hi-IN', serverLang = null;
+
+const CHIPS = [
+  ['Hindi → English', 'Actually let us continue in English. What is the price of Livon serum?'],
+  ['Out-of-stock ask', 'Saffola Masala Oats 500 gram ka pack bhi bhej do, 5 piece.'],
+  ['Complaint', 'Pichhli baar aapne galat quantity bheji thi, 12 ki jagah sirf 8 bottle aaye.'],
+  ['Change quantity', 'Nahi nahi, 10 nahi, 15 kar dijiye.'],
+  ['10 boxes', '10 box bhej dena.'],
+  ['Refuse + callback', 'Abhi order nahi dena hai, shaam ko 5 baje ke baad phone karna.'],
+  ['Wants human', 'Mujhe aapke sales wale bhaiya se baat karni hai.'],
+  ['Discount ask', 'Agar 10 percent extra discount doge tabhi order dunga.'],
+  ['Vague qty', 'Pichhli baar se thoda zyada bhej do.'],
+  ['Ambiguous SKU', 'Parachute ki chhoti bottle bhej do 10.'],
+  ['Wrong person', 'Main unka beta hoon, papa dukaan pe nahi hain.'],
+  ['Do not call', 'Please mujhe dobara call mat karna.'],
+  ['Market insight', 'Abhi stock full hai. Waise competitor wale ek ke saath ek free de rahe hain.'],
+];
+
+// ---------------------------------------------------------------- bootstrap
+(async function init(){
+  const h = await api('/api/health');
+  LANGS = h.languages;
+  $('#model').textContent = 'LLM: ' + h.provider + ' · ' + h.model + (h.backup ? ' (backup: ' + h.backup + ')' : '');
+  if (!h.credentials){ $('#model').className = 'pill bad'; $('#model').textContent += ' · no API key in .env'; }
+  $('#lang').innerHTML = Object.entries(LANGS).map(([n,c])=>`<option value="${c}">${n}</option>`).join('');
+  $('#chips').innerHTML = CHIPS.map(([k,v],i)=>`<span class="chip" data-i="${i}" title="${esc(v)}">${esc(k)}</span>`).join('');
+  $('#chips').onclick = e => { const i = e.target.dataset.i; if (i!==undefined && call) send(CHIPS[i][1], null); };
+  $('#asr').textContent = SR ? 'Speech: browser (Web Speech)' : 'Speech input unavailable – use text';
+  $('#asr').className = 'pill ' + (SR ? 'ok' : 'warn');
+  await loadList();
+})();
+
+async function loadList(){
+  list = await api('/api/calllist' + ($('#showAll').checked ? '?all=1' : ''));
+  renderList();
+}
+$('#showAll').onchange = loadList;
+$('#search').oninput = renderList;
+function renderList(){
+  const q = $('#search').value.toLowerCase();
+  const rows = list.filter(r => !q || [r.retailer_id,r.name,r.owner,r.city,r.language].join(' ').toLowerCase().includes(q));
+  $('#count').textContent = list.filter(r=>r.status==='DUE').length + ' due';
+  $('#list').innerHTML = rows.map(r => `
+    <li data-id="${r.retailer_id}" class="${r.do_not_call?'dnc':''} ${selected===r.retailer_id?'sel':''}">
+      <span class="nm">${esc(r.name)}</span>
+      <span class="tag ${r.status==='DUE'?'due':r.do_not_call?'dnc':''}">${r.status}</span>
+      <span class="meta">${r.retailer_id} · ${esc(r.city)} · ${r.language} · ${r.segment} · call ${r.calling_window}<br>
+        ${r.days_since_last_order}d since order / ${r.purchase_frequency_days}d cycle · ~${inr(r.expected_monthly_value_inr)}/mo</span>
+    </li>`).join('');
+}
+$('#list').onclick = async e => {
+  const li = e.target.closest('li'); if (!li || call) return;
+  selected = li.dataset.id; renderList();
+  const d = await api('/api/retailer/' + selected);
+  const p = d.profile, rec = d.recommendations;
+  langCode = LANGS[p.Preferred_Language] || 'hi-IN'; $('#lang').value = langCode;
+  const core = rec.replenishment.filter(i=>rec.core_items.includes(i.sku_id))
+      .map(i=>`${esc(i.product)}: last ${i.last_order_qty} → suggest <b>${i.suggested_qty}</b>`).join(' · ');
+  const xs = rec.cross_sell;
+  $('#profile').className = '';
+  $('#profile').innerHTML = `<div><b>${esc(p.Retailer_Name)}</b> · ${esc(p.Owner_Name)} (${esc(p.Salutation)}) · ${esc(p.City)}, ${esc(p.State)}</div>
+    <div class="row"><span>${p.Retailer_ID}</span><span>${p.Outlet_Type}</span><span>${p.Segment}</span><span>Distributor ${p.Distributor_ID}</span>
+    <span>${p.Preferred_Language}</span><span>Window ${p.Preferred_Calling_Window}</span><span>Brands: ${esc(p.Preferred_Brands)}</span>
+    ${p.Do_Not_Call_Flag==='Yes'?'<span class="tag dnc">DO NOT CALL</span>':''}</div>
+    <div style="margin-top:6px"><span style="color:var(--muted)">Due items:</span> ${core || '—'}</div>
+    ${xs?`<div class="xs"><b>Planned ${xs.type.replace('_',' ')}:</b> ${esc(xs.product)} × ${xs.suggested_qty} — ${esc(xs.reason)}</div>`:''}`;
+  $('#start').disabled = false;
+  $('#callTitle').textContent = 'Call · ' + p.Retailer_Name;
+};
+
+// ---------------------------------------------------------------- call lifecycle
+$('#start').onclick = async () => {
+  if (!selected) return;
+  setBusy(true); $('#chat').innerHTML = ''; $('#events').innerHTML = ''; hideBanner(); serverLang = null; lastLines = {}; $('#json').textContent='—';
+  addMsg('sys', 'Dialling ' + selected + '…');
+  try {
+    const r = await api('/api/calls', {method:'POST', body: JSON.stringify({retailer_id: selected})});
+    call = r.call_id;
+    $('#callState').textContent = 'live · ' + call; $('#callState').className = 'pill ok';
+    ['#hang','#mic','#txt','#send'].forEach(s=>$(s).disabled=false); $('#start').disabled = true;
+    render(r); agentSays(r.agent_text);
+  } catch(err){ showBanner(err.message); addMsg('sys', 'Call not placed.'); }
+  setBusy(false);
+};
+$('#hang').onclick = () => endCall('Hung up by user.');
+async function endCall(note){
+  if (!call) return;
+  stopListening(); speechSynthesis.cancel();
+  try { const r = await api(`/api/calls/${call}/hangup`, {method:'POST'}); render({state:r.state, events:[]}); } catch(e){}
+  addMsg('sys', note);
+  call = null; $('#callState').textContent = 'ended'; $('#callState').className = 'pill';
+  ['#hang','#mic','#txt','#send'].forEach(s=>$(s).disabled=true); $('#start').disabled = false;
+  loadList();
+}
+
+async function send(text, conf){
+  text = (text||'').trim(); if (!text || !call || busy) return;
+  addMsg('ret', text, conf);
+  setBusy(true);
+  try {
+    const r = await api(`/api/calls/${call}/say`, {method:'POST', body: JSON.stringify({text, asr_confidence: conf})});
+    render(r); agentSays(r.agent_text, r.state.ended);
+  } catch(err){ showBanner(err.message); }
+  setBusy(false);
+}
+$('#send').onclick = () => { send($('#txt').value, null); $('#txt').value=''; };
+$('#txt').onkeydown = e => { if (e.key==='Enter'){ send($('#txt').value, null); $('#txt').value=''; } };
+
+function setBusy(b){ busy = b; $('#callState').textContent = b ? 'agent thinking…' : (call ? 'live · ' + call : $('#callState').textContent); }
+
+// ---------------------------------------------------------------- rendering
+function addMsg(kind, text, conf){
+  const d = document.createElement('div'); d.className = 'msg ' + kind;
+  const who = kind==='agent' ? 'AI agent' : kind==='ret' ? 'Retailer' + (conf!=null ? ` · ASR ${(conf*100|0)}%` : '') : '';
+  d.innerHTML = (who?`<span class="who">${who}</span>`:'') + esc(text);
+  $('#chat').appendChild(d); $('#chat').scrollTop = 1e9;
+}
+let lastLines = {};
+function render(r){
+  const st = r.state, o = st.order;
+  if (st.lang_code && st.lang_code !== serverLang){ if (serverLang) addMsg('sys', 'Language switched to ' + st.language); serverLang = st.lang_code; langCode = st.lang_code; $('#lang').value = langCode; }
+  const now = {};
+  $('#order').className = o.lines.length ? '' : 'empty';
+  $('#order').innerHTML = o.lines.length ? `<table><tr><th>SKU</th><th>Product</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Value</th></tr>
+     ${o.lines.map(l=>{ now[l.sku_id]=l.quantity; const ch = lastLines[l.sku_id]!==l.quantity;
+        return `<tr class="${ch?'flash':''}"><td>${l.sku_id}</td><td>${esc(l.product)}</td><td class="n">${l.quantity} ${esc(l.selling_unit.toLowerCase())}</td><td class="n">${inr(l.unit_price_inr)}</td><td class="n">${inr(l.line_value_inr)}</td></tr>`}).join('')}
+     </table><div class="total"><span>${o.total_units} units</span><span>${inr(o.order_value_inr)}</span></div>
+     <div class="status">${o.status==='confirmed' ? '✅ Confirmed by retailer and sent to the distributor OMS' :
+        o.read_back_current ? '🔁 Read back — waiting for retailer\'s yes' : '✏️ Draft — not yet read back'}</div>` : 'No items yet.';
+  lastLines = now;
+  $('#orderState').textContent = o.status === 'confirmed' ? 'confirmed' : (o.read_back_current ? 'read back' : 'draft');
+  $('#orderState').className = 'pill ' + (o.status==='confirmed' ? 'ok' : o.read_back_current ? 'warn' : '');
+  $('#records').className = st.records.length ? '' : 'empty';
+  $('#records').innerHTML = st.records.length ? st.records.map(x=>`<div class="rec"><b>${x.type.replace('_',' ')}</b> · ${esc(x.requested_time||x.issue_type||x.reason||x.insight||x.retailer_words||'')} ${x.details?'— '+esc(x.details):''}</div>`).join('') : 'None.';
+  if (st.order_record){ $('#json').textContent = JSON.stringify(st.order_record, null, 2); $('#jsonBox').open = true; }
+  if (st.identity === 'wrong_person') addMsg('sys', 'Identity not confirmed — account data stays locked.');
+  for (const ev of (r.events||[])){
+    const d = document.createElement('div'); d.className = 'ev' + (ev.result && ev.result.ok===false ? ' err' : '');
+    const res = ev.result && ev.result.ok===false ? ' → ' + (ev.result.error||'') : ' → ok';
+    d.innerHTML = `<span class="nm">${esc(ev.tool)}</span>(${esc(JSON.stringify(ev.args))})${esc(res)}`;
+    $('#events').prepend(d);
+  }
+  if (st.ended && call) setTimeout(()=>endCall('Call ended by agent · outcome: ' + st.outcome), 400);
+}
+function showBanner(m){ const b=$('#banner'); b.textContent=m; b.style.display='block'; }
+function hideBanner(){ $('#banner').style.display='none'; }
+
+// ---------------------------------------------------------------- voice: TTS
+function pickVoice(code){
+  const vs = speechSynthesis.getVoices();
+  return vs.find(v=>v.lang===code) || vs.find(v=>v.lang.startsWith(code.slice(0,2))) || null;
+}
+function agentSays(text, ended){
+  if (!text) return;
+  addMsg('agent', text);
+  if (!$('#tts').checked){ if ($('#hands').checked && !ended) startListening(); return; }
+  stopListening();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = langCode; const v = pickVoice(langCode); if (v) u.voice = v;
+  u.rate = 1.02;
+  u.onend = () => { if ($('#hands').checked && call && !ended) startListening(); };
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+speechSynthesis.onvoiceschanged = () => {};
+
+// ---------------------------------------------------------------- voice: STT
+let rec = null, listening = false;
+function startListening(){
+  if (!SR || listening || !call || busy) return;
+  rec = new SR(); rec.lang = $('#lang').value || langCode; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  let finalText = '', conf = null;
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++){
+      const r = e.results[i];
+      if (r.isFinal){ finalText += r[0].transcript; conf = r[0].confidence || null; } else interim += r[0].transcript;
+    }
+    $('#txt').value = finalText || interim;
+  };
+  rec.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') showBanner('Mic: ' + e.error); };
+  rec.onend = () => { listening = false; $('#mic').classList.remove('on');
+    if (finalText){ $('#txt').value=''; send(finalText, conf); } };
+  try { rec.start(); listening = true; $('#mic').classList.add('on'); } catch(e){}
+}
+function stopListening(){ if (rec && listening){ try{rec.abort()}catch(e){} } listening=false; $('#mic').classList.remove('on'); }
+$('#mic').onclick = () => listening ? stopListening() : startListening();
+$('#lang').onchange = () => { langCode = $('#lang').value; };
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# secrets
+.env
+**/.env
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+# node
+node_modules/
+# runtime records written by the agent
+marico-agent/outputs/*.jsonl
+marico-agent/outputs/scenario_report.md
+# editor / OS
+.vscode/
+.claude/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,47 @@
+# AI-Powered General Trade Telecalling Agent
+
+Submission for the Marico × IIT Madras case study. **Asha** is an AI sales rep that phones a General Trade retailer and talks in the retailer's language. It recommends products from their purchase history and live distributor stock, captures the order, reads it back, and writes a confirmed, structured order for the distributor's order system.
+
+| Deliverable | Where |
+|---|---|
+| Working prototype and source code | [`marico-agent/`](marico-agent/README.md) |
+| Solution presentation (5 slides) | [`deck/Solution_Presentation.pptx`](deck/Solution_Presentation.pptx) · [PDF](deck/Solution_Presentation.pdf) |
+| Scalability approach (3 slides) | [`deck/Scalability_Approach.pptx`](deck/Scalability_Approach.pptx) · [PDF](deck/Scalability_Approach.pdf) |
+| Architecture, business logic, impact and roadmap | [`marico-agent/docs/SOLUTION.md`](marico-agent/docs/SOLUTION.md) |
+| Results of the 19 call scenarios, with transcripts | [`marico-agent/docs/scenario_results.md`](marico-agent/docs/scenario_results.md) |
+
+## Quick start
+
+1. Install the dependencies:
+   ```powershell
+   cd marico-agent
+   pip install -r requirements.txt
+   ```
+2. Create your settings file:
+   ```powershell
+   copy .env.example .env
+   ```
+3. Paste a free Gemini key into `.env`. Get one at https://aistudio.google.com/apikey. A Groq key is optional, as a backup.
+4. Start the server:
+   ```powershell
+   python server.py
+   ```
+5. Open http://localhost:8000 in Chrome or Edge.
+6. Pick **R039, Sharma General Store,** and press **Start call**.
+
+To check the business rules without any key, run `python -m pytest -q tests` (14 tests).
+
+## Highlights
+
+- **Every brief scenario passes:** all 19 call scenarios pass, played by a simulated retailer and graded in code.
+- **Free to run:** the prototype uses Gemini Flash-Lite's free tier, falls back to Groq when Gemini's quota runs out, and uses the browser's built-in speech.
+- **Hard rules in code, not in the prompt:**
+  - no account details until the person confirms who they are
+  - no quantity above distributor stock
+  - no guessed box-to-piece conversion
+  - an order is confirmed only after the current version is read back
+  - no discount tool exists
+
+## Data note
+
+The case workbook we received contained only 3 of the 7 sheets described in the brief. [`marico-agent/data/build_data.py`](marico-agent/data/build_data.py) generates the 4 missing sheets as stand-ins, labelled as such and consistent with the supplied data. All data is synthetic.

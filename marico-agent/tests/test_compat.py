@@ -1,0 +1,55 @@
+"""Offline test of the free-tier (OpenAI-compatible) agent loop, incl. switching to the backup
+provider when the primary free quota is exhausted. No network."""
+import json
+from types import SimpleNamespace as NS
+
+import openai
+import pytest
+
+import agent.store as store_mod
+from agent.llm import CompatAgent
+from agent.session import CallSession
+from agent.store import load_store
+
+
+def _tc(i, name, args, extra=None):
+    d = {"id": f"c{i}", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}
+    if extra:
+        d["extra_content"] = extra
+    return openai.types.chat.ChatCompletionMessageToolCall.model_validate(d)
+
+
+def test_tool_loop_and_backup_switch(tmp_path, monkeypatch):
+    monkeypatch.setattr(store_mod, "OUTPUTS", tmp_path)
+    for k, v in {"GEMINI_API_KEY": "x", "GROQ_API_KEY": "y", "GEMINI_MODEL": "m", "GROQ_MODEL": "g"}.items():
+        monkeypatch.setenv(k, v)
+    script = [
+        NS(content="Namaste Sharma ji!", tool_calls=None),
+        NS(content=None, tool_calls=[_tc(1, "verify_identity", {"status": "confirmed"}, {"google": {"thought_signature": "s"}}),
+                                     _tc(2, "get_account_context", {})]),
+        NS(content="Pichhli baar 12 liye the.", tool_calls=None),
+        "RATE",
+        NS(content=None, tool_calls=[_tc(3, "set_order_line", {"sku_id": "P003", "quantity": 15, "spoken_unit": "bottle"})]),
+        NS(content="15 add kar diya.", tool_calls=None),
+    ]
+    seen = []
+
+    class Completions:
+        def create(self, **kw):
+            seen.append(kw)
+            step = script.pop(0)
+            if step == "RATE":
+                raise openai.RateLimitError("quota", response=NS(status_code=429, headers={}, request=None), body=None)
+            return NS(choices=[NS(message=step)], usage=NS(prompt_tokens=1, completion_tokens=1))
+
+    monkeypatch.setattr(openai, "OpenAI", lambda **kw: NS(chat=NS(completions=Completions())))
+    a = CompatAgent(CallSession(load_store(), "R039"), "gemini", "groq")
+    assert a.start() == "Namaste Sharma ji!"
+    a.reply("haan bataiye")
+    assert a.session.identity == "confirmed"
+    a.reply("500 ml ke 15")
+    assert a.provider == "groq" and a.session.lines["P003"].quantity == 15
+    gem = [m for m in seen[2]["messages"] if m.get("tool_calls")][0]
+    groq = [m for m in seen[-1]["messages"] if m.get("tool_calls")][0]
+    assert "extra_content" in gem["tool_calls"][0]          # Gemini thought signature round-trips
+    assert "extra_content" not in groq["tool_calls"][0]     # Groq gets plain OpenAI messages
