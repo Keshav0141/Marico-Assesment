@@ -233,10 +233,12 @@ async function send(text, conf){
   } catch(err){ showBanner(err.message); }
   setBusy(false);
 }
-$('#send').onclick = () => { send($('#txt').value, null); $('#txt').value=''; };
-$('#txt').onkeydown = e => { if (e.key==='Enter'){ send($('#txt').value, null); $('#txt').value=''; } };
+// Keep the typed text if the agent is still replying, instead of silently dropping it.
+function sendTyped(){ if (busy || !call) return; const t = $('#txt').value; $('#txt').value=''; send(t, null); }
+$('#send').onclick = sendTyped;
+$('#txt').onkeydown = e => { if (e.key==='Enter') sendTyped(); };
 
-function setBusy(b){ busy = b; $('#callState').textContent = b ? 'agent thinking…' : (call ? 'live · ' + call : $('#callState').textContent); }
+function setBusy(b){ busy = b; $('#send').textContent = b ? '…' : 'Send'; $('#callState').textContent = b ? 'agent thinking…' : (call ? 'live · ' + call : $('#callState').textContent); }
 
 // ---------------------------------------------------------------- rendering
 function addMsg(kind, text, conf){
