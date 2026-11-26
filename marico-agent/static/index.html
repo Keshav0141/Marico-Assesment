@@ -126,7 +126,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const inr = n => '₹' + Number(n||0).toLocaleString('en-IN');
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let LANGS = {}, list = [], selected = null, call = null, busy = false, langCode = 'hi-IN', serverLang = null;
+let LANGS = {}, list = [], selected = null, call = null, busy = false, langCode = 'hi-IN', serverLang = null, stateToken = null;
 
 const CHIPS = [
   ['Hindi → English', 'Actually let us continue in English. What is the price of Livon serum?'],
@@ -203,7 +203,7 @@ $('#start').onclick = async () => {
   addMsg('sys', 'Dialling ' + selected + '…');
   try {
     const r = await api('/api/calls', {method:'POST', body: JSON.stringify({retailer_id: selected})});
-    call = r.call_id;
+    call = r.call_id; stateToken = r.state_token || null;
     $('#callState').textContent = 'live · ' + call; $('#callState').className = 'pill ok';
     ['#hang','#mic','#txt','#send'].forEach(s=>$(s).disabled=false); $('#start').disabled = true;
     render(r); agentSays(r.agent_text);
@@ -214,7 +214,8 @@ $('#hang').onclick = () => endCall('Hung up by user.');
 async function endCall(note){
   if (!call) return;
   stopListening(); speechSynthesis.cancel();
-  try { const r = await api(`/api/calls/${call}/hangup`, {method:'POST'}); render({state:r.state, events:[]}); } catch(e){}
+  try { const r = await api(`/api/calls/${call}/hangup`, {method:'POST', body: JSON.stringify({state_token: stateToken})}); render({state:r.state, events:[]}); } catch(e){}
+  stateToken = null;
   addMsg('sys', note);
   call = null; $('#callState').textContent = 'ended'; $('#callState').className = 'pill';
   ['#hang','#mic','#txt','#send'].forEach(s=>$(s).disabled=true); $('#start').disabled = false;
@@ -226,7 +227,8 @@ async function send(text, conf){
   addMsg('ret', text, conf);
   setBusy(true);
   try {
-    const r = await api(`/api/calls/${call}/say`, {method:'POST', body: JSON.stringify({text, asr_confidence: conf})});
+    const r = await api(`/api/calls/${call}/say`, {method:'POST', body: JSON.stringify({text, asr_confidence: conf, state_token: stateToken})});
+    if (r.state_token) stateToken = r.state_token;
     render(r); agentSays(r.agent_text, r.state.ended);
   } catch(err){ showBanner(err.message); }
   setBusy(false);

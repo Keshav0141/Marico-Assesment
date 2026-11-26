@@ -15,6 +15,7 @@ from pydantic import BaseModel
 
 from agent import logic
 from agent.llm import ClaudeAgent, create_agent, llm_status
+from agent import state as call_state
 from agent.session import CallSession
 from agent.store import LANG_CODES, load_store
 
@@ -37,7 +38,7 @@ def llm_error(e: Exception) -> HTTPException:
     if isinstance(e, RuntimeError):
         return HTTPException(400, str(e))
     if name == "AuthenticationError":
-        return HTTPException(401, "LLM API key rejected - check the key in .env and restart the server.")
+        return HTTPException(401, "LLM API key rejected - check the key (.env locally, Environment Variables on Vercel).")
     if name == "RateLimitError":
         return HTTPException(429, "Free-tier rate limit reached (and no backup provider left). Wait a minute, "
                                   "or add a GROQ_API_KEY as backup.")
@@ -56,6 +57,11 @@ class StartCall(BaseModel):
 class Say(BaseModel):
     text: str
     asr_confidence: float | None = None
+    state_token: str | None = None
+
+
+class Hangup(BaseModel):
+    state_token: str | None = None
 
 
 @app.get("/")
@@ -108,18 +114,30 @@ def start_call(body: StartCall):
     except Exception as e:
         raise llm_error(e)
     CALLS[session.call_id] = agent
-    return {"call_id": session.call_id, "agent_text": text, "state": session.state(), "events": session.events}
+    return {"call_id": session.call_id, "agent_text": text, "state": session.state(), "events": session.events,
+            "state_token": call_state.pack(agent)}
 
 
-def _get(call_id: str):
-    if call_id not in CALLS:
-        raise HTTPException(404, "Unknown call")
-    return CALLS[call_id]
+def _get(call_id: str, token: str | None = None):
+    """In-memory when the same server instance handles the call; otherwise rebuilt from the signed
+    token the browser sends back (serverless hosts such as Vercel spread turns across instances)."""
+    if call_id in CALLS:
+        return CALLS[call_id]
+    if token:
+        try:
+            agent = call_state.unpack(token, load_store())
+        except Exception as e:
+            raise HTTPException(400, f"Could not restore the call: {e}")
+        if agent.session.call_id != call_id:
+            raise HTTPException(400, "Call state does not match this call")
+        CALLS[call_id] = agent
+        return agent
+    raise HTTPException(404, "Unknown call (the server restarted) - start a new call")
 
 
 @app.post("/api/calls/{call_id}/say")
 def say(call_id: str, body: Say):
-    agent = _get(call_id)
+    agent = _get(call_id, body.state_token)
     if agent.session.ended:
         raise HTTPException(409, "Call has ended")
     n = len(agent.session.events)
@@ -127,12 +145,13 @@ def say(call_id: str, body: Say):
         text = agent.reply(body.text, body.asr_confidence)
     except Exception as e:
         raise llm_error(e)
-    return {"agent_text": text, "state": agent.session.state(), "events": agent.session.events[n:]}
+    return {"agent_text": text, "state": agent.session.state(), "events": agent.session.events[n:],
+            "state_token": call_state.pack(agent)}
 
 
 @app.post("/api/calls/{call_id}/hangup")
-def hangup(call_id: str):
-    agent = _get(call_id)
+def hangup(call_id: str, body: Hangup | None = None):
+    agent = _get(call_id, body.state_token if body else None)
     log = agent.finish() if not getattr(agent, "_logged", False) else None
     agent._logged = True
     return {"call_log": log, "state": agent.session.state()}

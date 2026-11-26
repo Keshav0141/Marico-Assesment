@@ -234,24 +234,40 @@ def openai_tools() -> list[dict]:
 
 
 class CompatAgent(BaseAgent):
-    def __init__(self, session: CallSession, provider: str | None = None, backup: str | None = None):
+    def __init__(self, session: CallSession, provider: str | None = None, backup: str | None = None,
+                 model: str | None = None):
         super().__init__(session)
         import openai
         self._openai = openai
         self.provider = provider or os.environ.get("LLM_PROVIDER", "gemini")
         self.backup = backup if backup is not None else os.environ.get("LLM_BACKUP_PROVIDER", "groq")
         if not provider_key(self.provider):
-            raise RuntimeError(f"No API key for {self.provider}: set {PROVIDERS[self.provider]['key_env']} in .env")
-        self._connect(self.provider)
+            raise RuntimeError(f"No API key for {self.provider}: set {PROVIDERS[self.provider]['key_env']} in .env "
+                               f"(locally) or in the hosting platform's environment variables (e.g. Vercel)")
+        self._connect(self.provider, model)
         self.system = system_text(session)
         self.tools = openai_tools()
         self.messages: list[dict] = []
 
-    def _connect(self, name: str):
+    def _connect(self, name: str, model: str | None = None):
         p = PROVIDERS[name]
         self.provider = name
         self.client = self._openai.OpenAI(api_key=provider_key(name), base_url=p["base_url"], max_retries=3, timeout=45)
-        self.model = resolve_model(name, self.client)
+        self.model = model or resolve_model(name, self.client)
+
+    # Serverless hosts may route each turn to a different instance, so the whole call can be
+    # carried between turns as a signed token (see agent/state.py).
+    def to_dict(self) -> dict:
+        return {"kind": "compat", "provider": self.provider, "backup": self.backup, "model": self.model,
+                "messages": self.messages, "transcript": self.transcript, "usage": self.usage,
+                "session": self.session.to_dict()}
+
+    @classmethod
+    def from_dict(cls, store, d: dict) -> "CompatAgent":
+        session = CallSession.from_dict(store, d["session"])
+        a = cls(session, d["provider"], d.get("backup"), model=d.get("model"))
+        a.messages, a.transcript, a.usage = d["messages"], d["transcript"], d["usage"]
+        return a
 
     def _wire_messages(self) -> list[dict]:
         """Groq rejects provider-specific extras (e.g. Gemini thought signatures), so send it plain messages."""

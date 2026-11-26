@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -12,7 +13,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKBOOK = ROOT / "data" / "Marico_CaseStudy_Data_Full.xlsx"
-OUTPUTS = ROOT / "outputs"
+# Serverless hosts (Vercel) only allow writes under /tmp; records written there are ephemeral.
+OUTPUTS = Path("/tmp/marico-outputs") if os.environ.get("VERCEL") else ROOT / "outputs"
 REF_DATE = date(2026, 11, 26)
 
 LANG_CODES = {"Hindi": "hi-IN", "English": "en-IN", "Tamil": "ta-IN", "Gujarati": "gu-IN", "Marathi": "mr-IN",
@@ -115,8 +117,11 @@ def load_store(path: str = str(WORKBOOK)) -> Store:
 def append_record(kind: str, record: dict) -> dict:
     """Append a structured record to outputs/<kind>.jsonl (orders, callbacks, complaints,
     escalations, dnc_updates, market_insights, call_logs). Stands in for the OMS / CRM API."""
-    OUTPUTS.mkdir(exist_ok=True)
     record = {"recorded_at": datetime.now().isoformat(timespec="seconds"), **record}
-    with open(OUTPUTS / f"{kind}.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    try:
+        OUTPUTS.mkdir(parents=True, exist_ok=True)
+        with open(OUTPUTS / f"{kind}.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except OSError:
+        pass  # read-only filesystem: the record still goes back to the caller and the UI
     return record

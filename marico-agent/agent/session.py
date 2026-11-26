@@ -88,6 +88,22 @@ class CallSession:
                 "order": self.order_view(), "order_record": self.order_record, "records": self.records,
                 "outcome": self.outcome, "ended": self.ended}
 
+    # ------------------------------------------------- (de)serialisation for serverless
+    _FIELDS = ("call_id", "started_at", "identity", "language", "order_version", "readback_version", "order_status",
+               "order_record", "cross_sell_offered", "records", "events", "outcome", "ended")
+
+    def to_dict(self) -> dict:
+        d = {k: getattr(self, k) for k in self._FIELDS}
+        d["retailer_id"] = self.retailer_id
+        d["lines"] = [vars(l) for l in self.lines.values()]
+        return d
+
+    @classmethod
+    def from_dict(cls, store: Store, d: dict) -> "CallSession":
+        s = cls(store, d["retailer_id"], **{k: d[k] for k in cls._FIELDS if k in d})
+        s.lines = {l["sku_id"]: OrderLine(**l) for l in d.get("lines", [])}
+        return s
+
     # ---------------------------------------------------------------------- dispatcher
     def run_tool(self, name: str, args: dict) -> dict:
         fn = getattr(self, f"t_{name}", None)
