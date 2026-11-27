@@ -27,16 +27,18 @@ def _wav(pcm: bytes, rate: int = 24000, channels: int = 1, bits: int = 16) -> by
     return header + pcm
 
 
-def synthesize(text: str) -> bytes:
+def synthesize(text: str, voice: str | None = None) -> bytes:
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("GEMINI_API_KEY is not set")
     text = text.strip()[:700]
-    if text in _CACHE:
-        return _CACHE[text]
+    voice = voice or VOICE
+    ck = voice + "|" + text
+    if ck in _CACHE:
+        return _CACHE[ck]
     body = {"contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
-                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
+                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
     last = None
     for model in MODELS:  # fall through to the next model when one is out of free quota
         try:
@@ -52,7 +54,7 @@ def synthesize(text: str) -> bytes:
                     if bit.strip().startswith("rate="):
                         rate = int(bit.split("=")[1])
                 data = _wav(data, rate)
-            _CACHE[text] = data
+            _CACHE[ck] = data
             if len(_CACHE) > 200:
                 _CACHE.popitem(last=False)
             return data

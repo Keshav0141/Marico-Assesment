@@ -1,0 +1,565 @@
+{
+ "id": "sharma-reorder",
+ "title": "Sharma ji reorders, and takes the cross-sell",
+ "shows": [
+  "Verifies the owner",
+  "Recommends from purchase history",
+  "One relevant cross-sell",
+  "Reads back, then confirms"
+ ],
+ "retailer_id": "R039",
+ "recorded": "2026-11-27",
+ "model": "gemini · auto",
+ "frames": [
+  {
+   "agent": "नमस्ते शर्मा जी, मैं Marico से बोल रही हूँ। क्या अभी आप से दो मिनट बात हो सकती है?",
+   "state": {
+    "call_id": "CALL-155986F1",
+    "retailer_id": "R039",
+    "distributor_id": "D003",
+    "identity": "unverified",
+    "language": "Hindi",
+    "lang_code": "hi-IN",
+    "order": {
+     "lines": [],
+     "total_units": 0,
+     "order_value_inr": 0,
+     "status": "open",
+     "read_back_current": false
+    },
+    "order_record": null,
+    "records": [],
+    "outcome": null,
+    "ended": false
+   },
+   "events": []
+  },
+  {
+   "retailer": "Namaste, main Ramesh Sharma hoon, owner. Haan, mere paas do minute hain.",
+   "agent": "नमस्ते शर्मा जी। पिछली बार आपने Parachute Coconut Oil 500 ml की 12 बोतलें ली थीं, इस बार कितनी बोतलें चाहिए?",
+   "state": {
+    "call_id": "CALL-155986F1",
+    "retailer_id": "R039",
+    "distributor_id": "D003",
+    "identity": "confirmed",
+    "language": "Hindi",
+    "lang_code": "hi-IN",
+    "order": {
+     "lines": [],
+     "total_units": 0,
+     "order_value_inr": 0,
+     "status": "open",
+     "read_back_current": false
+    },
+    "order_record": null,
+    "records": [],
+    "outcome": null,
+    "ended": false
+   },
+   "events": [
+    {
+     "tool": "verify_identity",
+     "args": {
+      "status": "confirmed"
+     },
+     "result": {
+      "ok": true,
+      "identity": "confirmed"
+     },
+     "turn": 1
+    },
+    {
+     "tool": "get_account_context",
+     "args": {},
+     "result": {
+      "ok": true,
+      "retailer": {
+       "name": "Sharma General Store",
+       "salutation": "Sharma ji",
+       "outlet_type": "Kirana",
+       "preferred_brands": "Set Wet, Saffola, Parachute, Livon",
+       "order_cycle_days": 11
+      },
+      "lead_with_skus": [
+       "P003",
+       "P006",
+       "P007",
+       "P016",
+       "P015"
+      ],
+      "history": [
+       {
+        "sku": "P003",
+        "product": "Parachute Coconut Oil 500 ml",
+        "unit": "Bottle",
+        "rate_inr": 193,
+        "last_qty": 12,
+        "suggested_qty": 11,
+        "stock": 85,
+        "due": true
+       },
+       {
+        "sku": "P006",
+        "product": "Saffola Gold Edible Oil 1 L",
+        "unit": "Pouch",
+        "rate_inr": 172,
+        "last_qty": 10,
+        "suggested_qty": 11,
+        "stock": 167,
+        "due": true
+       },
+       {
+        "sku": "P007",
+        "product": "Saffola Gold Edible Oil 5 L",
+        "unit": "Jar",
+        "rate_inr": 861,
+        "last_qty": 1,
+        "suggested_qty": 1,
+        "stock": 15,
+        "due": true
+       },
+       {
+        "sku": "P016",
+        "product": "Livon Hair Serum 100 ml",
+        "unit": "Bottle",
+        "rate_inr": 279,
+        "last_qty": 3,
+        "suggested_qty": 3,
+        "stock": 64,
+        "due": true
+       },
+       {
+        "sku": "P015",
+        "product": "Livon Hair Serum 50 ml",
+        "unit": "Bottle",
+        "rate_inr": 163,
+        "last_qty": 5,
+        "suggested_qty": 5,
+        "stock": 26,
+        "due": true
+       },
+       {
+        "sku": "P010",
+        "product": "Saffola Oats 400 g",
+        "unit": "Pack",
+        "rate_inr": 81,
+        "last_qty": 10,
+        "suggested_qty": 10,
+        "stock": 43,
+        "due": true
+       },
+       {
+        "sku": "P009",
+        "product": "Saffola Masala Oats Classic 38 g",
+        "unit": "Sachet",
+        "rate_inr": 12,
+        "last_qty": 63,
+        "suggested_qty": 62,
+        "stock": 171,
+        "due": true
+       },
+       {
+        "sku": "P011",
+        "product": "Saffola Oats 1 kg",
+        "unit": "Pack",
+        "rate_inr": 176,
+        "last_qty": 4,
+        "suggested_qty": 4,
+        "stock": 49,
+        "due": true
+       },
+       {
+        "sku": "P002",
+        "product": "Parachute Coconut Oil 200 ml",
+        "unit": "Bottle",
+        "rate_inr": 82,
+        "last_qty": 8,
+        "suggested_qty": 8,
+        "stock": 134,
+        "due": true
+       },
+       {
+        "sku": "P012",
+        "product": "Saffola Masala Oats Classic 500 g",
+        "unit": "Pack",
+        "rate_inr": 163,
+        "last_qty": 4,
+        "suggested_qty": 4,
+        "stock": 23,
+        "due": true
+       },
+       {
+        "sku": "P017",
+        "product": "Set Wet Hair Gel 100 ml",
+        "unit": "Tube",
+        "rate_inr": 102,
+        "last_qty": 8,
+        "suggested_qty": 6,
+        "stock": 40,
+        "due": true
+       },
+       {
+        "sku": "P001",
+        "product": "Parachute Coconut Oil 100 ml",
+        "unit": "Bottle",
+        "rate_inr": 43,
+        "last_qty": 20,
+        "suggested_qty": 11,
+        "stock": 11,
+        "due": true
+       },
+       {
+        "sku": "P019",
+        "product": "Parachute Coconut Oil 50 ml",
+        "unit": "Bottle",
+        "rate_inr": 20,
+        "last_qty": 30,
+        "suggested_qty": 14,
+        "stock": 14,
+        "due": true
+       }
+      ],
+      "cross_sell": {
+       "sku": "P006",
+       "product": "Saffola Gold Edible Oil 1 L",
+       "suggested_qty": 11,
+       "rate_inr": 172,
+       "reason": "Last bought 12 days ago (usual cycle 11 days) - likely running low"
+      }
+     },
+     "turn": 1
+    }
+   ],
+   "agent_audio": "/static/replays/sharma-reorder/01-agent.wav"
+  },
+  {
+   "retailer": "Pichli baar ki tarah 12 bottlen hi chahiye.",
+   "agent": "शर्मा जी, Saffola Gold Edible Oil 1 L के पिछले आर्डर को 12 दिन हो गए हैं, क्या इसकी 11 पाउच इस बार जोड़ दें?",
+   "state": {
+    "call_id": "CALL-155986F1",
+    "retailer_id": "R039",
+    "distributor_id": "D003",
+    "identity": "confirmed",
+    "language": "Hindi",
+    "lang_code": "hi-IN",
+    "order": {
+     "lines": [
+      {
+       "sku_id": "P003",
+       "product": "Parachute Coconut Oil 500 ml",
+       "quantity": 12,
+       "selling_unit": "Bottle",
+       "unit_price_inr": 193,
+       "line_value_inr": 2316
+      }
+     ],
+     "total_units": 12,
+     "order_value_inr": 2316,
+     "status": "open",
+     "read_back_current": false
+    },
+    "order_record": null,
+    "records": [],
+    "outcome": null,
+    "ended": false
+   },
+   "events": [
+    {
+     "tool": "set_order_line",
+     "args": {
+      "spoken_unit": "piece",
+      "quantity": 12,
+      "sku_id": "P003"
+     },
+     "result": {
+      "ok": true,
+      "action": "added",
+      "line": {
+       "sku_id": "P003",
+       "product": "Parachute Coconut Oil 500 ml",
+       "quantity": 12,
+       "previous_quantity": null
+      },
+      "order_value_inr": 2316,
+      "instruction": "Recorded exactly as the retailer said; do not try to change this quantity."
+     },
+     "turn": 2
+    }
+   ],
+   "retailer_audio": "/static/replays/sharma-reorder/02-retailer.wav"
+  },
+  {
+   "retailer": "Haan, 11 pouch le lete hain.",
+   "agent": "शर्मा जी, आपके आर्डर में Parachute Coconut Oil 500 ml की 12 बोतलें और Saffola Gold Edible Oil 1 L के 11 पाउच हैं, कुल राशि ₹4,208 है। क्या इसे पक्का करूँ?",
+   "state": {
+    "call_id": "CALL-155986F1",
+    "retailer_id": "R039",
+    "distributor_id": "D003",
+    "identity": "confirmed",
+    "language": "Hindi",
+    "lang_code": "hi-IN",
+    "order": {
+     "lines": [
+      {
+       "sku_id": "P003",
+       "product": "Parachute Coconut Oil 500 ml",
+       "quantity": 12,
+       "selling_unit": "Bottle",
+       "unit_price_inr": 193,
+       "line_value_inr": 2316
+      },
+      {
+       "sku_id": "P006",
+       "product": "Saffola Gold Edible Oil 1 L",
+       "quantity": 11,
+       "selling_unit": "Pouch",
+       "unit_price_inr": 172,
+       "line_value_inr": 1892
+      }
+     ],
+     "total_units": 23,
+     "order_value_inr": 4208,
+     "status": "open",
+     "read_back_current": true
+    },
+    "order_record": null,
+    "records": [],
+    "outcome": null,
+    "ended": false
+   },
+   "events": [
+    {
+     "tool": "note_cross_sell",
+     "args": {
+      "accepted": true,
+      "sku_id": "P006"
+     },
+     "result": {
+      "ok": true,
+      "instruction": "Add it with set_order_line."
+     },
+     "turn": 3
+    },
+    {
+     "tool": "set_order_line",
+     "args": {
+      "spoken_unit": "piece",
+      "sku_id": "P006",
+      "quantity": 11
+     },
+     "result": {
+      "ok": true,
+      "action": "added",
+      "line": {
+       "sku_id": "P006",
+       "product": "Saffola Gold Edible Oil 1 L",
+       "quantity": 11,
+       "previous_quantity": null
+      },
+      "order_value_inr": 4208,
+      "instruction": "Recorded exactly as the retailer said; do not try to change this quantity."
+     },
+     "turn": 3
+    },
+    {
+     "tool": "read_back_order",
+     "args": {},
+     "result": {
+      "ok": true,
+      "order": {
+       "lines": [
+        {
+         "sku_id": "P003",
+         "product": "Parachute Coconut Oil 500 ml",
+         "quantity": 12,
+         "selling_unit": "Bottle",
+         "unit_price_inr": 193,
+         "line_value_inr": 2316
+        },
+        {
+         "sku_id": "P006",
+         "product": "Saffola Gold Edible Oil 1 L",
+         "quantity": 11,
+         "selling_unit": "Pouch",
+         "unit_price_inr": 172,
+         "line_value_inr": 1892
+        }
+       ],
+       "total_units": 23,
+       "order_value_inr": 4208,
+       "status": "open",
+       "read_back_current": true
+      },
+      "instruction": "Read every line (product, pack size, quantity) and the total value to the retailer, then ask for an explicit yes before calling confirm_order."
+     },
+     "turn": 3
+    }
+   ]
+  },
+  {
+   "retailer": "Haan, pakka kar dijiye.",
+   "agent": "जी, आपका आर्डर पक्का हो गया है, धन्यवाद!",
+   "state": {
+    "call_id": "CALL-155986F1",
+    "retailer_id": "R039",
+    "distributor_id": "D003",
+    "identity": "confirmed",
+    "language": "Hindi",
+    "lang_code": "hi-IN",
+    "order": {
+     "lines": [
+      {
+       "sku_id": "P003",
+       "product": "Parachute Coconut Oil 500 ml",
+       "quantity": 12,
+       "selling_unit": "Bottle",
+       "unit_price_inr": 193,
+       "line_value_inr": 2316
+      },
+      {
+       "sku_id": "P006",
+       "product": "Saffola Gold Edible Oil 1 L",
+       "quantity": 11,
+       "selling_unit": "Pouch",
+       "unit_price_inr": 172,
+       "line_value_inr": 1892
+      }
+     ],
+     "total_units": 23,
+     "order_value_inr": 4208,
+     "status": "confirmed",
+     "read_back_current": true
+    },
+    "order_record": {
+     "recorded_at": "2026-11-27T22:00:05",
+     "order_id": "SO-76A5B2D24C",
+     "call_id": "CALL-155986F1",
+     "retailer_id": "R039",
+     "retailer_name": "Sharma General Store",
+     "distributor_id": "D003",
+     "order_date": "2026-11-26",
+     "channel": "AI_TELECALL",
+     "language": "Hindi",
+     "lines": [
+      {
+       "line_no": 1,
+       "sku_id": "P003",
+       "product": "Parachute Coconut Oil 500 ml",
+       "quantity": 12,
+       "selling_unit": "Bottle",
+       "unit_price_inr": 193,
+       "line_value_inr": 2316
+      },
+      {
+       "line_no": 2,
+       "sku_id": "P006",
+       "product": "Saffola Gold Edible Oil 1 L",
+       "quantity": 11,
+       "selling_unit": "Pouch",
+       "unit_price_inr": 172,
+       "line_value_inr": 1892
+      }
+     ],
+     "total_units": 23,
+     "order_value_inr": 4208,
+     "pricing_basis": "Distributor_Billing_Price_INR",
+     "currency": "INR",
+     "confirmation_status": "CONFIRMED_BY_RETAILER",
+     "retailer_confirmation_quote": "Haan, pakka kar dijiye.",
+     "stock_snapshot_date": "2026-11-20"
+    },
+    "records": [],
+    "outcome": "order_placed",
+    "ended": true
+   },
+   "events": [
+    {
+     "tool": "confirm_order",
+     "args": {
+      "retailer_confirmation_quote": "Haan, pakka kar dijiye."
+     },
+     "result": {
+      "ok": true,
+      "order_id": "SO-76A5B2D24C",
+      "order_value_inr": 4208,
+      "instruction": "Thank them in one short sentence and call end_call(outcome='order_placed')."
+     },
+     "turn": 4
+    }
+   ]
+  }
+ ],
+ "final_state": {
+  "call_id": "CALL-155986F1",
+  "retailer_id": "R039",
+  "distributor_id": "D003",
+  "identity": "confirmed",
+  "language": "Hindi",
+  "lang_code": "hi-IN",
+  "order": {
+   "lines": [
+    {
+     "sku_id": "P003",
+     "product": "Parachute Coconut Oil 500 ml",
+     "quantity": 12,
+     "selling_unit": "Bottle",
+     "unit_price_inr": 193,
+     "line_value_inr": 2316
+    },
+    {
+     "sku_id": "P006",
+     "product": "Saffola Gold Edible Oil 1 L",
+     "quantity": 11,
+     "selling_unit": "Pouch",
+     "unit_price_inr": 172,
+     "line_value_inr": 1892
+    }
+   ],
+   "total_units": 23,
+   "order_value_inr": 4208,
+   "status": "confirmed",
+   "read_back_current": true
+  },
+  "order_record": {
+   "recorded_at": "2026-11-27T22:00:05",
+   "order_id": "SO-76A5B2D24C",
+   "call_id": "CALL-155986F1",
+   "retailer_id": "R039",
+   "retailer_name": "Sharma General Store",
+   "distributor_id": "D003",
+   "order_date": "2026-11-26",
+   "channel": "AI_TELECALL",
+   "language": "Hindi",
+   "lines": [
+    {
+     "line_no": 1,
+     "sku_id": "P003",
+     "product": "Parachute Coconut Oil 500 ml",
+     "quantity": 12,
+     "selling_unit": "Bottle",
+     "unit_price_inr": 193,
+     "line_value_inr": 2316
+    },
+    {
+     "line_no": 2,
+     "sku_id": "P006",
+     "product": "Saffola Gold Edible Oil 1 L",
+     "quantity": 11,
+     "selling_unit": "Pouch",
+     "unit_price_inr": 172,
+     "line_value_inr": 1892
+    }
+   ],
+   "total_units": 23,
+   "order_value_inr": 4208,
+   "pricing_basis": "Distributor_Billing_Price_INR",
+   "currency": "INR",
+   "confirmation_status": "CONFIRMED_BY_RETAILER",
+   "retailer_confirmation_quote": "Haan, pakka kar dijiye.",
+   "stock_snapshot_date": "2026-11-20"
+  },
+  "records": [],
+  "outcome": "order_placed",
+  "ended": true
+ }
+}

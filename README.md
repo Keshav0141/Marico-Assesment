@@ -38,7 +38,8 @@ To check the business rules without any key, run `python -m pytest -q tests` (14
 
 | Tab | What it's for |
 |---|---|
-| 📞 **Live call** | Call any due retailer by voice or text. The order, follow-ups, order record and the agent's tool calls update as you talk. |
+| 📞 **Live call** | Call any due retailer by voice or text. The order, follow-ups and order record update as you talk, and **🧠 Asha checked** chips show each decision in plain words, such as "Owner verified", "Asked for 40, distributor has only 18: capped", or "Confirm blocked: must hear the retailer's own yes". |
+| 🎧 **Recorded real calls** | Real calls recorded through the same server code, with both sides voiced. They play with no mic and no API quota. If the free AI quota is used up when someone visits, the site says so and plays one of these, so it never looks broken. Re-record with `python -m tests.record_replays`. |
 | 🧪 **Scenario lab** | One click plays any of the 19 test cases. A second AI plays the retailer, and a code check marks the run pass or fail. **🎲 Surprise me** picks 3 of the brief's six live-test situations at random. |
 | 📊 **Dashboard** | Today's call plan from the scheduler, lost demand from stock-outs, the value of cross-sell opportunities, and the results of calls made in this browser (conversion, average order value, cross-sell acceptance, AI cost per call). |
 

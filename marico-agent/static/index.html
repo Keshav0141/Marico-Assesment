@@ -119,6 +119,29 @@
   pre{font:12px ui-monospace,Consolas,monospace;background:#0c1f1d;color:#d6ece7;padding:12px;border-radius:12px;overflow:auto;max-height:260px;margin:8px 0 0}
   .empty{color:var(--muted);font-size:13px;padding:6px 0}
   .banner{margin:10px 12px 0;padding:10px 12px;border-radius:12px;background:var(--bad-soft);color:var(--bad);font-size:13px;display:none}
+  .banner.soft{background:var(--saffron-soft);color:#6b4500}
+  .banner button{margin-left:8px;padding:5px 12px;border-radius:99px;border:0;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+  /* Asha's brain: the decisions behind each reply, in plain words */
+  .brain{align-self:flex-start;max-width:86%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;animation:pop .25s ease-out}
+  .brain .bh{font-size:11px;font-weight:700;color:var(--brand-2);letter-spacing:.02em}
+  .brain .d{font-size:12px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid #d6e7e3;color:#21403c;box-shadow:0 1px 2px rgba(11,40,36,.05)}
+  .brain .d.ok{background:var(--ok-soft);border-color:#bfe3cf;color:var(--ok)}
+  .brain .d.warn{background:var(--saffron-soft);border-color:#f3d98d;color:#7a4b00}
+  .brain .d.block{background:var(--bad-soft);border-color:#f3c4bf;color:var(--bad)}
+  .brain .d.info{background:#eef0ff;border-color:#d5d8fb;color:#33287a}
+  #brainLog .d{display:block;margin:0 0 6px;border-radius:10px}
+  #brainLog .t{font-size:10px;color:var(--muted);margin-right:6px}
+  /* recorded demo calls */
+  .demos{margin:auto;width:100%;max-width:560px;display:flex;flex-direction:column;gap:10px}
+  .demos .dh{text-align:center;color:var(--muted);font-size:13px;background:#fff;padding:12px 16px;border-radius:14px;border:1px dashed #cfe0dc}
+  .demos .dh b{color:var(--ink)}
+  .demo{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+  .demo:hover{transform:translateY(-2px);border-color:#9fd2c8}
+  .demo .pl{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:15px}
+  .demo b{font-size:14px;display:block}
+  .demo .sh{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+  .demo .sh span{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--brand-soft);color:var(--brand)}
+  #labStrip.replay{background:#fff4d6;color:#6b4500}
   main.page{padding:20px 22px 32px;gap:16px;grid-template-columns:1fr;align-content:start;max-width:1280px;margin:0 auto}
   .intro{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap;background:linear-gradient(110deg,#0b4f4a,#12766d);color:#fff;padding:20px 22px;border-radius:18px;box-shadow:var(--shadow)}
   .intro h2{margin:0 0 6px;font-size:22px;letter-spacing:-.01em} .intro p{margin:0;color:#d4ece7;max-width:760px}
@@ -161,7 +184,7 @@
   .wstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
   .wstats div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px 12px}
   .wstats b{display:block;font-size:24px;color:var(--saffron);letter-spacing:-.02em} .wstats span{font-size:12px;color:#d6eee9}
-  .wacts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px 34px}
+  .wacts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:22px 34px}
   .wact{text-align:left;border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform .12s,box-shadow .12s,border-color .12s}
   .wact:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(11,40,36,.14);border-color:#bfdcd6}
   .wact .ic{font-size:26px} .wact b{font-size:16px} .wact span{color:var(--muted);font-size:13px}
@@ -244,7 +267,8 @@
       <div class="card"><div id="order" class="empty">No items yet.</div></div>
       <div class="card"><b style="font-size:13px">Follow-ups</b><div id="records" class="empty">None.</div></div>
       <div class="card"><details id="jsonBox"><summary>Structured order record (OMS payload)</summary><pre id="json">—</pre></details></div>
-      <div class="card" style="border:0"><details open><summary>Agent tool trace</summary><div id="events"></div></details></div>
+      <div class="card"><details open><summary>🧠 Asha's decisions (newest first)</summary><div id="brainLog" style="margin-top:8px"><span class="empty">Every check Asha makes shows up here: identity, stock, quantity rules, read-back.</span></div></details></div>
+      <div class="card" style="border:0"><details><summary>Raw tool trace (for developers)</summary><div id="events"></div></details></div>
     </div>
   </section>
 </main>
@@ -303,6 +327,7 @@
     </div>
     <div class="wacts">
       <button class="wact main" id="wTalk"><span class="ic">📞</span><b>Talk to Asha</b><span>Play the retailer yourself. She calls Sharma ji's kirana store; answer by voice or by typing.</span></button>
+      <button class="wact" id="wDemo"><span class="ic">🎧</span><b>Listen to a real call</b><span>No mic needed. Hear a full recorded call, both voices, while the order and Asha's decisions fill in on screen.</span></button>
       <button class="wact" id="wLab"><span class="ic">🎲</span><b>Watch 3 surprise scenarios</b><span>An AI plays a tricky retailer: language switch, out-of-stock, complaint and more. Each run is graded pass or fail.</span></button>
       <button class="wact" id="wDash"><span class="ic">📊</span><b>See the business view</b><span>Today's call plan, lost demand from stock-outs, cross-sell value and AI cost per call.</span></button>
     </div>
@@ -319,7 +344,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const api = async (url, opts={}) => {
   const r = await fetch(url, {headers:{'Content-Type':'application/json'}, ...opts});
   const j = await r.json().catch(()=>({}));
-  if (!r.ok) throw new Error(j.detail || r.statusText);
+  if (!r.ok){ const e = new Error(j.detail || r.statusText); e.status = r.status; throw e; }
   return j;
 };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -367,6 +392,7 @@ document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => show
   $('#asr').className = 'pill ' + (SR ? 'ok' : 'warn');
   await loadList();
   loadLab();
+  showDemos();
 })();
 
 async function loadList(){
@@ -388,7 +414,7 @@ function renderList(){
         ${r.days_since_last_order}d since order / ${r.purchase_frequency_days}d cycle · ~${inr(r.expected_monthly_value_inr)}/mo</span>
     </li>`).join('');
 }
-$('#list').onclick = e => { const li = e.target.closest('li'); if (li && !call && !labRunning) selectRetailer(li.dataset.id); };
+$('#list').onclick = e => { const li = e.target.closest('li'); if (li && !call && !labRunning && !replaying) selectRetailer(li.dataset.id); };
 
 async function selectRetailer(rid){
   selected = rid; renderList();
@@ -405,7 +431,7 @@ async function selectRetailer(rid){
     ${p.Do_Not_Call_Flag==='Yes'?'<span class="tag dnc">DO NOT CALL</span>':''}</div>
     <div style="margin-top:6px"><span style="color:var(--muted)">Due items:</span> ${core || '—'}</div>
     ${xs?`<div class="xs"><b>Planned ${xs.type.replace('_',' ')}:</b> ${esc(xs.product)} × ${xs.suggested_qty} — ${esc(xs.reason)}</div>`:''}`;
-  $('#start').disabled = false;
+  $('#start').disabled = false; if (!call && !replaying) $('#profileBox').open = true;
   $('#callTitle').textContent = 'Calling ' + p.Retailer_Name + ' · ' + p.Owner_Name + ', ' + p.City;
 }
 
@@ -415,8 +441,11 @@ function startTimer(){ t0 = Date.now(); clearInterval(timerId); const tick = () 
 function stopTimer(){ clearInterval(timerId); }
 
 async function startCall(scenarioId){
-  if (!selected) return false;
-  setBusy(true); $('#chat').innerHTML = ''; $('#events').innerHTML = ''; hideBanner();
+  if (!selected || replaying) return false;
+  setBusy(true); $('#chat').innerHTML = ''; $('#events').innerHTML = ''; resetBrain(); hideBanner();
+  if (!scenarioId){ $('#labStrip').style.display = 'none'; }
+  $('#profileBox').open = false;   // give the conversation the room once dialling starts
+  focusCaller();
   serverLang = null; lastLines = {}; callEvents = []; lastUsage = null; $('#json').textContent='—'; $('#timer').textContent = '';
   addMsg('sys', 'Ringing ' + selected + '…'); setActivity('ring');
   try {
@@ -427,10 +456,17 @@ async function startCall(scenarioId){
     addMsg('sys', 'Connected.');
     render(r); setBusy(false); await agentSays(r.agent_text);
     return true;
-  } catch(err){ showBanner(err.message); addMsg('sys', 'Call not placed.'); setActivity(''); setBusy(false); return false; }
+  } catch(err){
+    addMsg('sys', 'Call not placed.'); setActivity(''); setBusy(false);
+    if (aiDown(err) && err.status !== 409){
+      offerReplay(err, !scenarioId);
+      if (!scenarioId){ await sleep(1800); playReplay(null, 'live AI was busy'); }
+    } else showBanner(err.message);
+    return false;
+  }
 }
 $('#start').onclick = () => startCall(null);
-$('#hang').onclick = () => endCall('Hung up.');
+$('#hang').onclick = () => { if (replaying){ replayStop = true; stopSpeaking(); if (finishClip) finishClip(); } else endCall('Hung up.'); };
 
 async function endCall(note){
   if (!call) return;
@@ -454,7 +490,7 @@ async function send(text, conf, fromSim){
     lastUsage = r.usage || lastUsage;
     typing.remove(); render(r); setBusy(false);
     await agentSays(r.agent_text, r.state.ended);
-  } catch(err){ typing.remove(); showBanner(err.message); setBusy(false); }
+  } catch(err){ typing.remove(); setBusy(false); if (aiDown(err) && !labRunning) offerReplay(err, false); else showBanner(err.message); }
 }
 function sendTyped(){ if (busy || !call) return; const t = $('#txt').value; $('#txt').value=''; send(t, null); }
 $('#send').onclick = sendTyped;
@@ -489,18 +525,181 @@ function render(r){
   $('#records').className = st.records.length ? '' : 'empty';
   $('#records').innerHTML = st.records.length ? st.records.map(x=>`<div class="rec"><b>${x.type.replace('_',' ')}</b> · ${esc(x.requested_time||x.issue_type||x.reason||x.insight||x.retailer_words||'')} ${x.details?'— '+esc(x.details):''}</div>`).join('') : 'None.';
   if (st.order_record){ $('#json').textContent = JSON.stringify(st.order_record, null, 2); $('#jsonBox').open = true; }
+  const chips = [];
   for (const ev of (r.events||[])){
     callEvents.push(ev);
-    if (ev.tool === 'verify_identity' && ev.args && ev.args.status === 'wrong_person') addMsg('sys', '🔒 Not the owner — account data stays locked.');
+    learnSkus(ev);
+    const x = explain(ev); if (x) chips.push(x);
     const d = document.createElement('div'); d.className = 'ev' + (ev.result && ev.result.ok===false ? ' err' : '');
     const res = ev.result && ev.result.ok===false ? ' → ' + (ev.result.error||'') : ' → ok';
     d.innerHTML = `<span class="nm">${esc(ev.tool)}</span>(${esc(JSON.stringify(ev.args))})${esc(res)}`;
     $('#events').prepend(d);
   }
+  showBrain(chips);
   if (st.ended && call) setTimeout(()=>endCall('Call ended by agent · outcome: ' + st.outcome), 400);
 }
-function showBanner(m){ const b=$('#banner'); b.textContent=m; b.style.display='block'; }
+function focusCaller(){ if (innerWidth <= 1050) $('.caller').scrollIntoView({behavior: 'smooth', block: 'start'}); }   // phones: the call screen sits below the list
+function showBanner(m){ const b=$('#banner'); b.className='banner'; b.textContent=m; b.style.display='block'; }
 function hideBanner(){ $('#banner').style.display='none'; }
+
+// ---------------------------------------------------------------- Asha's brain: tool events in plain words
+const SKU = {};
+const sku = id => SKU[id] ? `${SKU[id]}` : id;
+function learnSkus(ev){
+  const r = ev.result || {};
+  (r.history || []).forEach(h => SKU[h.sku] = h.product);
+  if (r.cross_sell) SKU[r.cross_sell.sku] = r.cross_sell.product;
+  (r.matches || []).forEach(m => SKU[m.sku_id] = m.name + ' ' + m.pack_size);
+  if (r.sku_id && r.name) SKU[r.sku_id] = r.name + ' ' + r.pack_size;
+  if (r.line) SKU[r.line.sku_id] = r.line.product;
+}
+function explain(ev){
+  const a = ev.args || {}, r = ev.result || {}, ok = r.ok !== false, e = r.error;
+  if (!ok && e === 'IDENTITY_NOT_CONFIRMED') return ['block', '🔒', 'Blocked: owner not verified yet, so no account data or order'];
+  if (!ok && e === 'ORDER_ALREADY_CONFIRMED') return ['block', '🔒', 'Blocked: the order is already confirmed'];
+  switch (ev.tool){
+    case 'verify_identity':
+      return a.status === 'confirmed' ? ['ok', '🔐', 'Owner verified, account unlocked']
+           : a.status === 'wrong_person' ? ['block', '🔒', 'Not the owner: account and order details stay private']
+           : ['info', '🔐', 'Identity unclear, asking again'];
+    case 'get_account_context': {
+      if (!ok) return null;
+      const ls = r.lead_with_skus || [], lead = ls.slice(0, 3).map(sku).join(', ') + (ls.length > 3 ? ` +${ls.length - 3} more` : '');
+      const out = (r.history || []).filter(h => h.due && h.stock === 0).map(h => h.product);
+      return ['info', '📒', `Read purchase history and live distributor stock${lead ? ` · due now: ${lead}` : ''}${out.length ? ` · out of stock: ${out.join(', ')}` : ''}${r.cross_sell ? ` · cross-sell idea: ${r.cross_sell.product}` : ''}`];
+    }
+    case 'search_products': {
+      const m = r.matches || [];
+      if (!m.length) return ['warn', '🔎', `Searched the catalogue for “${a.query}”: nothing, so it will not invent a product`];
+      if (m.length > 1) return ['info', '🔎', `“${a.query}” matches ${m.length} products: asking which one`];
+      const u = m[0].available_units;
+      return [u === 0 ? 'block' : 'info', '🔎', `Found ${m[0].name} ${m[0].pack_size}${u != null ? (u ? ` · ${u} in distributor stock` : ' · out of stock') : ''}`];
+    }
+    case 'check_stock': return ok ? [r.available_units ? 'info' : 'warn', '📦', `Stock check ${sku(a.sku_id)}: ${r.available_units ? r.available_units + ' available' : 'out of stock'}`] : null;
+    case 'set_order_line':
+      if (ok) return ['ok', '🛒', `${r.action === 'updated' ? `Changed ${sku(a.sku_id)} ${r.line.previous_quantity} → ${r.line.quantity}` : `Added ${r.line.quantity} × ${sku(a.sku_id)}`}${r.note ? ` (${r.note.split(' - ')[0]})` : ''}${r.stock_note ? ' · ' + r.stock_note : ''}`];
+      if (e === 'OUT_OF_STOCK') return ['block', '⛔', `${sku(a.sku_id)} is out of stock at the distributor, so it is not added; offering an alternative`];
+      if (e === 'EXCEEDS_STOCK') return ['warn', '⚠️', `Asked for ${r.requested} ${sku(a.sku_id)}, the distributor has only ${r.available_units}: capped, asking the retailer`];
+      if (e === 'UNUSUALLY_LARGE') return ['warn', '⚠️', `${r.requested} is far above the usual ~${r.usual}: reconfirming before adding`];
+      if (e === 'NEEDS_CLARIFICATION') return ['warn', '❓', `“${a.quantity} ${a.spoken_unit}” is unclear (no case size in the product master): asking instead of guessing`];
+      return ['block', '⛔', `Order line rejected: ${e}`];
+    case 'remove_order_line': return ok ? ['info', '🗑️', `Removed ${sku(a.sku_id)}`] : null;
+    case 'read_back_order': return ok ? ['info', '🔁', `Read the whole order back (${r.order.total_units} units, ${inr(r.order.order_value_inr)}) and asked for a clear yes`] : null;
+    case 'confirm_order':
+      if (ok) return ['ok', '✅', `Retailer said yes: order ${r.order_id} (${inr(r.order_value_inr)}) sent to the distributor's system`];
+      if (e === 'WAIT_FOR_RETAILER') return ['block', '⏸️', 'Tried to confirm in the same breath as the read-back: blocked, it must hear the retailer\'s own yes'];
+      if (e === 'READ_BACK_REQUIRED') return ['block', '⏸️', 'Blocked: the order changed, so it must be read back again first'];
+      if (e === 'EXCEEDS_STOCK') return ['block', '⛔', 'Blocked at commit: stock changed'];
+      return ['block', '⛔', 'Confirm rejected: ' + e];
+    case 'note_cross_sell': return a.accepted ? ['ok', '🎯', `Cross-sell accepted: ${sku(a.sku_id)}`] : ['info', '🎯', `Cross-sell declined (${sku(a.sku_id)}): will not push again`];
+    case 'schedule_callback': return ['ok', '📅', `Callback booked: ${a.requested_time}`];
+    case 'log_complaint': return ['warn', '🧾', `Complaint ticket ${r.ticket_id || ''} raised: ${a.issue_type}${a.details ? ' · ' + a.details : ''}`];
+    case 'escalate_to_human': return ['warn', '🙋', `Handed to a human sales rep (${a.priority || 'normal'} priority): ${a.reason}`];
+    case 'set_do_not_call': return ['block', '🚫', 'Do-not-call saved: the dialler will skip this outlet from now on'];
+    case 'log_market_insight': return ['info', '📈', `Market insight for the brand team: ${a.insight}`];
+    case 'switch_language': return ok ? ['info', '🌐', `Switched the call to ${r.language}`] : null;
+    case 'end_call': return ok ? ['info', '📴', `Call closed · outcome: ${String(a.outcome).replace(/_/g, ' ')}`] : null;
+  }
+  return null;
+}
+function showBrain(chips){
+  if (!chips.length) return;
+  const d = document.createElement('div'); d.className = 'brain';
+  d.innerHTML = '<span class="bh">🧠 Asha checked</span>' + chips.map(([k, ic, t]) => `<span class="d ${k}">${ic} ${esc(t)}</span>`).join('');
+  $('#chat').appendChild(d); $('#chat').scrollTop = 1e9;
+  const log = $('#brainLog'); if (log.querySelector('.empty')) log.innerHTML = '';
+  const ts = $('#timer').textContent;
+  chips.forEach(([k, ic, t]) => { const x = document.createElement('div'); x.className = 'd ' + k; x.innerHTML = `<span class="t">${ts}</span>${ic} ${esc(t)}`; log.prepend(x); });
+}
+function resetBrain(){ $('#brainLog').innerHTML = '<span class="empty">Every check Asha makes shows up here: identity, stock, quantity rules, read-back.</span>'; }
+
+// ---------------------------------------------------------------- recorded real calls (demo + fallback)
+let REPLAYS = null, replaying = false, replayStop = false, finishClip = null;
+async function loadReplays(){
+  if (!REPLAYS) REPLAYS = await fetch('/static/replays/index.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : []).catch(() => []);
+  return REPLAYS;
+}
+async function showDemos(){
+  if (call || replaying || $('#chat').children.length) return;
+  const reps = await loadReplays(); if (!reps.length || call || replaying || $('#chat').children.length) return;
+  $('#chat').innerHTML = `<div class="demos">
+    <div class="dh">Press <b>📞 Call</b> and Asha dials the retailer and speaks first. Reply by voice with 🎤 or type below: you play the shopkeeper.<br>
+      Or <b>listen to a real recorded call</b> (no mic needed):</div>
+    ${reps.map(r => `<div class="demo" data-replay="${r.id}"><span class="pl">▶</span><div><b>${esc(r.title)}</b>
+      <div class="sh">${r.shows.map(s => `<span>${esc(s)}</span>`).join('')}</div></div></div>`).join('')}</div>`;
+}
+$('#chat').addEventListener('click', e => { const d = e.target.closest('[data-replay]'); if (d) playReplay(d.dataset.replay); });
+function aiDown(err){ return !err.status || [400, 401, 429, 500, 502, 503, 504].includes(err.status); }
+function offerReplay(err, auto){
+  const b = $('#banner'); b.className = 'banner soft'; b.style.display = 'block';
+  b.innerHTML = `⏳ The live AI is busy right now (free-tier limit: ${esc(err.message).slice(0, 90)}). ` +
+    (auto ? 'Playing a <b>recorded real call</b> instead…' : '<button id="fallbackPlay">▶ Play a recorded real call</button>');
+  if (!auto) $('#fallbackPlay').onclick = () => playReplay(null, 'live AI was busy');
+}
+function playClip(url, text, kind, bubble){
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => { if (done) return; done = true; finishClip = null; currentAudio = null; if (bubble) bubble.classList.remove('speaking'); setActivity(''); resolve(); };
+    finishClip = finish;
+    const timed = () => setTimeout(finish, Math.min(9000, 900 + text.length * 45));
+    setActivity(kind === 'agent' ? 'speak' : 'listen'); if (bubble && kind === 'agent') bubble.classList.add('speaking');
+    if (!$('#tts').checked || replayStop) return timed();
+    let tried = false;
+    const fallback = async () => {   // no saved clip: voice it live, else the device voice, else just pause
+      if (tried) return; tried = true;
+      try {
+        const r = await fetch('/api/tts', {method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({text, voice: kind === 'agent' ? 'Kore' : 'Charon'})});
+        if (!r.ok || replayStop) throw new Error();
+        const u = URL.createObjectURL(await r.blob()), a = new Audio(u); currentAudio = a;
+        a.onended = finish; a.onerror = finish; await a.play();
+      } catch(e){ const v = pickVoice(langCode); v && kind === 'agent' ? speakDevice(text, v, finish) : timed(); }
+    };
+    if (url){
+      const a = new Audio(url); currentAudio = a;
+      a.onended = finish; a.onerror = fallback;
+      a.play().catch(fallback);
+    } else fallback();
+  });
+}
+async function playReplay(id, reason){
+  if (labRunning || replaying) return;
+  if (call) await endCall('Ended to play a recording.');
+  const reps = await loadReplays(), meta = id ? reps.find(r => r.id === id) : reps[0];
+  if (!meta){ showBanner('No recorded calls are available.'); return; }
+  let rep; try { rep = await fetch(`/static/replays/${meta.id}.json`, {cache: 'no-cache'}).then(r => r.json()); } catch(e){ showBanner('Could not load the recording.'); return; }
+  replaying = true; replayStop = false; showTab('call'); stopListening(); stopSpeaking(); $('#profileBox').open = false; focusCaller();
+  hideBanner();   // the strip below says why a recording is playing
+  await selectRetailer(rep.retailer_id);
+  const strip = $('#labStrip'); strip.className = 'replay'; strip.style.display = 'block';
+  strip.innerHTML = `🎧 <b>Recorded real call</b>${reason ? ' (' + esc(reason) + ')' : ''}: ${esc(rep.title)} · recorded ${rep.recorded} with ${esc(rep.model)}, replayed turn by turn from the saved API responses · press <b>End</b> to stop`;
+  $('#chat').innerHTML = ''; $('#events').innerHTML = ''; resetBrain(); serverLang = null; lastLines = {}; callEvents = [];
+  $('#json').textContent = '—'; $('#jsonBox').open = false;
+  $('#start').disabled = true; $('#hang').disabled = false; ['#mic','#txt','#send'].forEach(s => $(s).disabled = true);
+  $('#callState').textContent = 'replay'; $('#callState').className = 'pill warn';
+  addMsg('sys', 'Ringing ' + rep.retailer_id + '…'); setActivity('ring'); await ring();
+  addMsg('sys', 'Connected (recording).'); startTimer();
+  for (const f of rep.frames){
+    if (replayStop) break;
+    if (f.retailer){
+      addMsg('ret', f.retailer, null, true);
+      await playClip(f.retailer_audio, f.retailer, 'retailer');
+      if (replayStop) break;
+      const t = showTyping(); await sleep(700); t.remove();
+    }
+    render({state: f.state, events: f.events});
+    if (f.agent) await playClip(f.agent_audio, f.agent, 'agent', addMsg('agent', f.agent));
+    await sleep(250);
+  }
+  if (!replayStop && rep.final_state) render({state: rep.final_state, events: []});
+  stopTimer(); setActivity(''); stopSpeaking();
+  const fin = rep.final_state || {}, recs = (fin.records || []).map(r => r.type.replace(/s$/, '')).join(', ');
+  addMsg('sys', replayStop ? 'Recording stopped.' : 'End of recording · ' + (fin.order && fin.order.status === 'confirmed'
+    ? `order confirmed, ${inr(fin.order.order_value_inr)}` : 'no order today') + (recs ? ' · follow-ups: ' + recs : ''));
+  $('#callState').textContent = 'replay ended'; $('#callState').className = 'pill';
+  $('#hang').disabled = true; $('#start').disabled = !selected;
+  replaying = false;
+}
 function setActivity(kind){
   $('#avatar').dataset.state = kind || '';
   const a = $('#activity');
@@ -650,7 +849,7 @@ $('#surprise').onclick = () => {
 $('#stopLab').onclick = () => { labStop = true; };
 
 async function runLab(ids){
-  if (labRunning) return;
+  if (labRunning || replaying) return;
   labRunning = true; labStop = false; $('#surprise').disabled = true; $('#stopLab').disabled = false;
   $('#hands').checked = false; stopListening();
   for (const id of ids){ if (labStop) break; await runScenario(LAB.find(s => s.id === id), ids.length > 1 ? ids : null); }
@@ -759,6 +958,7 @@ $('#welcome').onclick = e => { if (e.target.id === 'welcome') closeWelcome(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWelcome(); });
 $('#wTalk').onclick = async () => { closeWelcome(); showTab('call'); if (call || labRunning) return; await selectRetailer('R039'); startCall(null); };
 $('#wLab').onclick = async () => { closeWelcome(); if (!LAB.length) await loadLab(); $('#surprise').click(); };
+$('#wDemo').onclick = () => { closeWelcome(); playReplay(null); };
 $('#wDash').onclick = () => { closeWelcome(); showTab('dash'); };
 try { if (!sessionStorage.getItem('asha-welcome')) $('#welcome').classList.add('on'); } catch(e){ $('#welcome').classList.add('on'); }
 </script>

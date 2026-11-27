@@ -1,0 +1,45 @@
+[
+ {
+  "id": "stock-and-english",
+  "title": "Asks for more than the distributor has, then switches to English",
+  "shows": [
+   "Caps the order at live stock",
+   "Switches language mid-call",
+   "Final read-back in English"
+  ],
+  "retailer_id": "R039",
+  "recorded": "2026-11-27",
+  "model": "gemini · auto",
+  "turns": 4,
+  "unvoiced": 0
+ },
+ {
+  "id": "sharma-reorder",
+  "title": "Sharma ji reorders, and takes the cross-sell",
+  "shows": [
+   "Verifies the owner",
+   "Recommends from purchase history",
+   "One relevant cross-sell",
+   "Reads back, then confirms"
+  ],
+  "retailer_id": "R039",
+  "recorded": "2026-11-27",
+  "model": "gemini · auto",
+  "turns": 5,
+  "unvoiced": 7
+ },
+ {
+  "id": "complaint-callback",
+  "title": "An unhappy retailer: complaint, then call me later",
+  "shows": [
+   "Logs a complaint ticket",
+   "Offers to take an order once, no pressure",
+   "Books a callback time"
+  ],
+  "retailer_id": "R039",
+  "recorded": "2026-11-27",
+  "model": "gemini · auto",
+  "turns": 3,
+  "unvoiced": 1
+ }
+]

@@ -117,13 +117,18 @@ def cue_hints(text: str) -> list[tuple[tuple[str, ...], str]]:
 # agent line passes through this before it is shown, spoken or logged.
 _BRANDS = [
     (r"म[ाैॅ]र[िी]को|मारico|मरिको|MARICO|மாரிகோ|மேரிகோ|మారికో|మేరికో|ಮಾರಿಕೋ|ಮ್ಯಾರಿಕೊ|മാരിക്കോ|মারিকো|ম্যারিকো|મેરિકો|મારિકો|ମାରିକୋ", "Marico"),
-    (r"पैराशूट|पॅराशूट|पैराशुट|பாராசூட்|பாராஷூட்|ప్యారాచూట్|ಪ್ಯಾರಾಚೂಟ್|പാരച്യൂട്ട്|প্যারাসুট|પેરાશૂટ", "Parachute"),
-    (r"सफ़ोला|सफोला|सैफोला|सैफ़ोला|சஃபோலா|சபோலா|సఫోలా|ಸಫೋಲಾ|സഫോള|সাফোলা|સફોલા", "Saffola"),
-    (r"लिवॉन|लिवोन|லிவான்|లివాన్|ಲಿವಾನ್", "Livon"),
+    (r"पैराशूट|पॅराशूट|पैराशुट|பாராசூட்|பாராஷூட்|ప్యారాచూట్|ಪ್ಯಾರಾಚೂಟ್|പാരച്യൂട്ട്|প্যারাসুট|પેરાશૂટ|[ऀ-ॿ]{1,4}r?achut(?:e)?", "Parachute"),
+    (r"सफ़ोला|सफोला|सैफोला|सैफ़ोला|சஃபோலா|சபோலா|సఫోలా|ಸಫೋಲಾ|സഫോള|সাফোলা|સફોલા|[ऀ-ॿ]{1,4}f?fola", "Saffola"),
+    (r"लिवॉन|लिवोन|லிவான்|లివాన్|ಲಿವಾನ್|[ऀ-ॿ]{1,3}von", "Livon"),
     (r"सेट\s?वेट|செட் வெட்|సెట్ వెట్", "Set Wet"),
 ]
 _FEM = [(r"(बोल|कर|सुन|देख|भेज|पूछ|बता|ले|दे)\s?रहा\s?(हूँ|हूं)", r"\1 रही \2"),
         (r"(सक|कर|भेज|बोल|ले|दे|पूछ|बता)ता\s?(हूँ|हूं)", r"\1ती \2")]
+
+
+def _CALL_SCRIPT(c: str) -> bool:
+    """Latin, or an Indian script used by a call language (Devanagari ... Malayalam)."""
+    return c < "ɐ" or "ऀ" <= c <= "ൿ" or c in "‌‍"
 
 
 def clean_speech(text: str) -> str:
@@ -132,6 +137,9 @@ def clean_speech(text: str) -> str:
         text = re.sub(rf"(?:{pat})(?![ऀ-෿])", rep, text)  # not followed by Indic letters
     for pat, rep in _FEM:
         text = re.sub(pat, rep, text)
+    # A word with letters from a script no call language uses (a Thai or Arabic letter inside a Hindi name is a
+    # rare model glitch) would be read out as gibberish: drop that word rather than speak it.
+    text = " ".join(w for w in text.split(" ") if not any(c.isalpha() and not _CALL_SCRIPT(c) for c in w))
     return re.sub(r"\s{2,}", " ", text).strip()
 
 

@@ -113,3 +113,7 @@ def test_speech_cleanup_brands_and_gender():
     assert clean_speech("मैं मैरिको से, पैराशूट और सफ़ोला भेज सकता हूँ") == "मैं Marico से, Parachute और Saffola भेज सकती हूँ"
     assert clean_speech("நான் மாரிகோவில் இருந்து") == "நான் மாரிகோவில் இருந்து"   # no half-Latin words
     assert clean_speech("Calling from Marico about Parachute 500 ml.") == "Calling from Marico about Parachute 500 ml."
+    assert clean_speech("अभी पैrachut coconut oil") == "अभी Parachute coconut oil"   # half-Latin brand
+    assert clean_speech("ชर्मा जी, धन्यवाद।") == "जी, धन्यवाद।"   # a stray Thai letter: drop the garbled word
+    assert clean_speech("شर्मा जी, आपका आर्डर पक्का हो गया है") == "जी, आपका आर्डर पक्का हो गया है"   # or Arabic
+    assert clean_speech("অর্ডার ଅର୍ଡର ఆర్డర్ ఆർഡർ") == "অর্ডার ଅର୍ଡର ఆర్డర్ ఆർഡർ"   # Indian scripts are kept

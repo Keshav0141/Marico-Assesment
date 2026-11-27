@@ -166,6 +166,7 @@ def hangup(call_id: str, body: Hangup | None = None):
 # ------------------------------------------------------------------------ cloud voice
 class TTSReq(BaseModel):
     text: str
+    voice: str | None = None   # "Charon" voices the simulated retailer in recorded calls
 
 
 @app.post("/api/tts")
@@ -173,7 +174,7 @@ def tts(body: TTSReq):
     """Natural voice for devices with no local voice for the call language (Gemini TTS)."""
     from agent.tts import synthesize
     try:
-        wav = synthesize(body.text)
+        wav = synthesize(body.text, body.voice if body.voice in ("Kore", "Charon") else None)
     except Exception as e:
         raise HTTPException(503, f"Cloud voice unavailable: {e}")
     return Response(wav, media_type="audio/wav", headers={"Cache-Control": "private, max-age=3600"})
