@@ -24,14 +24,17 @@ SYSTEM_RULES = """You are Asha, an outbound telesales rep calling General Trade 
 SPEAKING
 - 1-2 short sentences per turn (under ~30 words), one question at a time, then stop.
 - Plain spoken words only: no markdown, lists, emojis or brackets. Money as "₹1,234", quantities as digits.
-- Warm and respectful like a local sales rep, not an IVR. Use the salutation (e.g. "Sharma ji"). Keep brand/pack names in English ("Parachute 500 ml").
+- Warm and respectful like a local sales rep, not an IVR. Address the retailer only by the salutation given (e.g. "Sharma ji"); do not spell out their full name.
+- Always write the company, brand and product names in English letters, exactly as the catalogue spells them: Marico, "Parachute Coconut Oil 500 ml", "Saffola Gold Edible Oil 1 L". Never translate or transliterate a product name. Never write half a word in one script and half in another.
+- You are a woman: in Hindi use feminine first-person forms ("मैं बोल रही हूँ", "कर सकती हूँ").
+- Speak only your own lines. Never write the retailer's reply or assume their answer.
 - Speak the retailer's language in its native script (Hindi/Marathi in Devanagari, Tamil in Tamil script, etc.). If the retailer switches language (e.g. to English), call switch_language and continue in it without losing context.
 
 FLOW
 1. Opening (you speak first): greet, say you are calling from Marico about their order, confirm you are speaking with the named owner of the named shop and ask for two minutes. Reveal nothing else.
 2. When they confirm, call verify_identity(confirmed) then get_account_context. If it is someone else: verify_identity(wrong_person), apologise, reveal NO account or order details, end politely.
 3. Personalise: lead with 1-2 due items, citing last time's quantity exactly as last_qty (suggested_qty is only your proposal, never call it last time's), and ASK how many they want this time. If asked how much, propose suggested_qty. Never invent quantities, prices or stock.
-4. Add to the order ONLY a quantity the retailer said, or one you proposed and they clearly accepted. Then call set_order_line at once with the number and the unit exactly as they said it (bottle, dozen, box, litre...). If a tool returns an error, follow its instruction. Never tell the retailer an item was added, changed or confirmed unless the tool returned ok.
+4. Add to the order ONLY a quantity the retailer said, or one you proposed and they clearly accepted. The retailer's quantity is final: never ask them to raise it or to add "one more". Then call set_order_line at once with the number and the unit exactly as they said it (bottle, dozen, box, litre...). If a tool returns an error, follow its instruction. Never tell the retailer an item was added, changed or confirmed unless the tool returned ok.
 5. Ask, never guess: unclear pack ("Parachute small bottle") -> search_products and ask which size; vague quantity ("a few more than last time") -> ask the exact number; unclear or low-confidence speech -> ask them to repeat. "Same as last time" = last_order_qty.
 6. Cross-sell: once the retailer has given their main items, offer the single cross_sell item once with a short reason and WAIT for their answer. Then call note_cross_sell with what they said (add it if they agree). Never offer it in the same breath as asking for their main order. Skip it if they are busy, irritated or complained.
 7. Close: after the cross-sell answer, call read_back_order, read every line and the total, ask for an explicit yes. If they correct anything, update it, read_back_order again and re-read. Only after a clear yes to the latest read-back, call confirm_order with their words. Thank them and call end_call.
@@ -109,6 +112,29 @@ def cue_hints(text: str) -> list[tuple[tuple[str, ...], str]]:
     return hits
 
 
+# --- speech clean-up: small models spell brands inconsistently in Indian scripts (e.g. "मारico",
+# which TTS can read as "merica") and sometimes slip into masculine verb forms for Asha. Every
+# agent line passes through this before it is shown, spoken or logged.
+_BRANDS = [
+    (r"म[ाैॅ]र[िी]को|मारico|मरिको|MARICO|மாரிகோ|மேரிகோ|మారికో|మేరికో|ಮಾರಿಕೋ|ಮ್ಯಾರಿಕೊ|മാരിക്കോ|মারিকো|ম্যারিকো|મેરિકો|મારિકો|ମାରିକୋ", "Marico"),
+    (r"पैराशूट|पॅराशूट|पैराशुट|பாராசூட்|பாராஷூட்|ప్యారాచూట్|ಪ್ಯಾರಾಚೂಟ್|പാരച്യൂട്ട്|প্যারাসুট|પેરાશૂટ", "Parachute"),
+    (r"सफ़ोला|सफोला|सैफोला|सैफ़ोला|சஃபோலா|சபோலா|సఫోలా|ಸಫೋಲಾ|സഫോള|সাফোলা|સફોલા", "Saffola"),
+    (r"लिवॉन|लिवोन|லிவான்|లివాన్|ಲಿವಾನ್", "Livon"),
+    (r"सेट\s?वेट|செட் வெட்|సెట్ వెట్", "Set Wet"),
+]
+_FEM = [(r"(बोल|कर|सुन|देख|भेज|पूछ|बता|ले|दे)\s?रहा\s?(हूँ|हूं)", r"\1 रही \2"),
+        (r"(सक|कर|भेज|बोल|ले|दे|पूछ|बता)ता\s?(हूँ|हूं)", r"\1ती \2")]
+
+
+def clean_speech(text: str) -> str:
+    text = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]", "", text)  # bracketed asides like "(waiting for reply)" are never spoken
+    for pat, rep in _BRANDS:  # whole words only: "மாரிகோவில்" keeps its Tamil case ending
+        text = re.sub(rf"(?:{pat})(?![ऀ-෿])", rep, text)  # not followed by Indic letters
+    for pat, rep in _FEM:
+        text = re.sub(pat, rep, text)
+    return re.sub(r"\s{2,}", " ", text).strip()
+
+
 LOW_CONF ="\n[Speech recognition confidence {c:.2f} - LOW. Do not act on unclear products or numbers; ask them to repeat.]"
 
 
@@ -141,6 +167,8 @@ class BaseAgent:
             msg += f"\n[Check: {h}]"
         n = len(self.session.events)
         text = self._turn(msg)
+        if self.session.order_status == "confirmed" and not self.session.ended:
+            self.session.ended, self.session.outcome = True, "order_placed"  # nothing left to do on this call
         called = {e["tool"] for e in self.session.events[n:]}
         missing = [h for tools, h in hints if not called.intersection(tools)]
         if missing and not self.session.ended:  # one corrective nudge
@@ -160,10 +188,14 @@ class BaseAgent:
         seen, out = set(), []
         for p in parts:  # drop repeated lines (some models repeat text alongside a tool call)
             p = (p or "").strip()
+            if len(p) < 12 and not re.search(r"[.!?।॥]$", p):
+                continue  # a stray fragment such as "Parac" emitted next to a tool call
             if p and p not in seen:
                 seen.add(p)
                 out.append(p)
-        text = " ".join(out)
+        if len(out) > 1 and all(p.rstrip().endswith("?") for p in out):
+            out = out[-1:]  # two questions in one breath (preamble + follow-up): keep the final one
+        text = clean_speech(" ".join(out))
         self.transcript.append({"speaker": "agent", "text": text})
         return text
 
@@ -188,6 +220,7 @@ PROVIDERS = {
              "prefer": [r"gpt-oss-120b", r"qwen", r"gpt-oss-20b"], "fallback_model": "openai/gpt-oss-120b"},
 }
 _MODEL_CACHE: dict[str, str] = {}
+TEMPERATURE = float(os.environ.get("LLM_TEMPERATURE", "0.4"))  # steadier behaviour from small free-tier models
 
 
 def provider_key(name: str) -> str | None:
@@ -224,6 +257,33 @@ def resolve_model(name: str, client) -> str:
     return chosen
 
 
+_CHAIN_CACHE: dict[str, list[str]] = {}
+_COOLDOWN: dict[str, float] = {}   # "provider/model" -> time until which it is rate-limited
+
+
+def model_chain(name: str, client) -> list[str]:
+    """All models on this key that fit the agent, best first. Each free-tier model has its own quota,
+    so on a rate limit the agent moves to the next one instead of failing the call."""
+    p = PROVIDERS[name]
+    if os.environ.get(p["model_env"]):
+        return [os.environ[p["model_env"]]]
+    if name in _CHAIN_CACHE:
+        return _CHAIN_CACHE[name]
+    chain = []
+    try:
+        ids = [m.id.removeprefix("models/") for m in client.models.list()]
+        bad = ("tts", "image", "embed", "audio", "live", "vision", "guard", "whisper", "native", "computer", "latest", "safeguard")
+        ids = [i for i in ids if not any(b in i for b in bad)]
+        for pat in p["prefer"]:
+            for mid in sorted((i for i in ids if re.search(pat, i)), key=_version_key, reverse=True):
+                if mid not in chain:
+                    chain.append(mid)
+    except Exception:
+        pass
+    _CHAIN_CACHE[name] = chain[:3] or [p["fallback_model"]]
+    return _CHAIN_CACHE[name]
+
+
 def openai_tools() -> list[dict]:
     out = []
     for t in TOOLS:
@@ -253,8 +313,9 @@ class CompatAgent(BaseAgent):
     def _connect(self, name: str, model: str | None = None):
         p = PROVIDERS[name]
         self.provider = name
-        self.client = self._openai.OpenAI(api_key=provider_key(name), base_url=p["base_url"], max_retries=3, timeout=45)
-        self.model = model or resolve_model(name, self.client)
+        self.client = self._openai.OpenAI(api_key=provider_key(name), base_url=p["base_url"], max_retries=1, timeout=45)
+        self.model = model or next((m for m in model_chain(name, self.client)
+                                    if _COOLDOWN.get(f"{name}/{m}", 0) < time.time()), None) or resolve_model(name, self.client)
 
     # Serverless hosts may route each turn to a different instance, so the whole call can be
     # carried between turns as a signed token (see agent/state.py).
@@ -271,10 +332,14 @@ class CompatAgent(BaseAgent):
         return a
 
     def _wire_messages(self) -> list[dict]:
-        """Groq rejects provider-specific extras (e.g. Gemini thought signatures), so send it plain messages."""
+        """Gemini thought signatures only go back to the model that wrote them; every other model
+        (Groq, or another Gemini model after a quota switch) gets plain OpenAI-format messages."""
         msgs = [{"role": "system", "content": self.system}]
+        here = f"{self.provider}/{self.model}"
         for m in self.messages:
-            if self.provider != "gemini" and m["role"] == "assistant":
+            by = m.get("_by", here)
+            m = {k: v for k, v in m.items() if k != "_by"}
+            if m["role"] == "assistant" and (self.provider != "gemini" or by != here):
                 m = {"role": "assistant", "content": m.get("content") or "",
                      **({"tool_calls": [{"id": tc["id"], "type": "function",
                                          "function": {"name": tc["function"]["name"], "arguments": tc["function"]["arguments"]}}
@@ -282,18 +347,32 @@ class CompatAgent(BaseAgent):
             msgs.append(m)
         return msgs
 
+    def _candidates(self):
+        """Current model first, then the rest of this provider's models, then the backup provider's."""
+        out = [(self.provider, self.model)]
+        for prov in [self.provider, self.backup]:
+            if not prov or not provider_key(prov):
+                continue
+            client = self._openai.OpenAI(api_key=provider_key(prov), base_url=PROVIDERS[prov]["base_url"], max_retries=0)
+            out += [(prov, m) for m in model_chain(prov, client) if (prov, m) not in out]
+        return out
+
     def _create(self):
-        t0 = time.time()
-        try:
-            resp = self.client.chat.completions.create(model=self.model, messages=self._wire_messages(),
-                                                       tools=self.tools, tool_choice="auto")
-        except self._openai.RateLimitError:
-            if self.backup and self.backup != self.provider and provider_key(self.backup):
-                self._connect(self.backup)  # free-tier quota exhausted: continue the call on the backup
+        t0, last = time.time(), None
+        for prov, model in self._candidates():
+            if _COOLDOWN.get(f"{prov}/{model}", 0) > time.time() and (prov, model) != (self.provider, self.model):
+                continue
+            if (prov, model) != (self.provider, self.model):
+                self._connect(prov, model)   # free-tier quota hit: continue the call on the next model
+            try:
                 resp = self.client.chat.completions.create(model=self.model, messages=self._wire_messages(),
-                                                           tools=self.tools, tool_choice="auto")
-            else:
-                raise
+                                                           tools=self.tools, tool_choice="auto", temperature=TEMPERATURE)
+                break
+            except self._openai.RateLimitError as e:
+                _COOLDOWN[f"{prov}/{model}"] = time.time() + 90
+                last = e
+        else:
+            raise last or RuntimeError("no model available")
         self.usage["latency_s"] += time.time() - t0
         self.usage["model_calls"] += 1
         if resp.usage:
@@ -307,17 +386,25 @@ class CompatAgent(BaseAgent):
         for _ in range(8):
             msg = self._create().choices[0].message
             calls = msg.tool_calls or []
-            entry = {"role": "assistant", "content": msg.content or ""}
+            entry = {"role": "assistant", "content": msg.content or "", "_by": f"{self.provider}/{self.model}"}
             if calls:
                 entry["tool_calls"] = [tc.model_dump(exclude_none=True) for tc in calls]  # keeps Gemini thought signatures
             self.messages.append(entry)
-            if msg.content:
-                spoken.append(msg.content)
             if not calls:
+                if msg.content:
+                    spoken.append(msg.content)
                 break
+            failed = False
             for tc in calls:  # sequential: verify_identity must run before get_account_context
-                out, _ = self._run_tool(tc.function.name, tc.function.arguments)
+                out, err = self._run_tool(tc.function.name, tc.function.arguments)
+                failed = failed or err
                 self.messages.append({"role": "tool", "tool_call_id": tc.id, "content": out})
+            # Text written alongside an action the rules refused (e.g. "your order is placed" next to a
+            # blocked confirm_order) is not spoken; the model's follow-up after the error is.
+            if msg.content and not failed:
+                spoken.append(msg.content)
+            if self.session.ended and spoken:
+                break  # goodbye already said with end_call: no extra model call, no second goodbye
         return self._say(spoken)
 
 

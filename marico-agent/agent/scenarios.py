@@ -7,7 +7,7 @@ import os
 from dataclasses import dataclass
 from typing import Callable
 
-from .llm import PROVIDERS, provider_key, resolve_model
+from .llm import PROVIDERS, model_chain, provider_key
 from .session import CallSession
 
 MAX_TURNS = 10
@@ -108,23 +108,34 @@ SCENARIOS = [
 
 
 class Simulator:
-    """The retailer role-player, on an OpenAI-compatible free tier."""
+    """The retailer role-player, on an OpenAI-compatible free tier. Rotates through models on rate
+    limits (each free model has its own quota)."""
 
     def __init__(self):
         import openai
-        name = os.environ.get("SIM_PROVIDER") or ("groq" if provider_key("groq") else os.environ.get("LLM_PROVIDER", "gemini"))
-        p = PROVIDERS[name]
-        self.client = openai.OpenAI(api_key=provider_key(name), base_url=p["base_url"], max_retries=4, timeout=60)
-        self.model = resolve_model(name, self.client)
-        self.name = name
+        self._openai = openai
+        first = os.environ.get("SIM_PROVIDER") or ("groq" if provider_key("groq") else os.environ.get("LLM_PROVIDER", "gemini"))
+        self.options = []
+        for name in dict.fromkeys([first, "groq", "gemini"]):
+            if provider_key(name):
+                client = openai.OpenAI(api_key=provider_key(name), base_url=PROVIDERS[name]["base_url"], max_retries=1, timeout=60)
+                self.options += [(name, client, m) for m in model_chain(name, client)]
+        self.name, _, self.model = self.options[0]
 
     def say(self, system: str, msgs: list[dict]) -> str:
-        for _ in range(3):  # an empty reply is a simulator glitch, not a hang-up
-            r = self.client.chat.completions.create(model=self.model, messages=[{"role": "system", "content": system}] + msgs)
-            text = (r.choices[0].message.content or "").strip()
-            if text:
-                return text
-        return "[HANGUP]"
+        last = None
+        for name, client, model in self.options:
+            try:
+                for _ in range(3):  # an empty reply is a simulator glitch, not a hang-up
+                    r = client.chat.completions.create(model=model, messages=[{"role": "system", "content": system}] + msgs)
+                    text = (r.choices[0].message.content or "").strip()
+                    if text:
+                        self.name, self.model = name, model
+                        return text
+                return "[HANGUP]"
+            except self._openai.RateLimitError as e:
+                last = e
+        raise last
 
 
 

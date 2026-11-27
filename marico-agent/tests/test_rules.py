@@ -81,6 +81,8 @@ def test_readback_required_and_invalidated_by_change(s):  # CS17
     s.run_tool("set_order_line", {"sku_id": "P002", "quantity": 10, "spoken_unit": "piece"})
     assert s.run_tool("confirm_order", {"retailer_confirmation_quote": "haan"})["error"] == "READ_BACK_REQUIRED"
     s.run_tool("read_back_order", {})
+    assert s.run_tool("confirm_order", {"retailer_confirmation_quote": "haan"})["error"] == "WAIT_FOR_RETAILER"
+    s.turn += 1                                   # the retailer answers in their own turn
     r = s.run_tool("confirm_order", {"retailer_confirmation_quote": "haan confirm kar dijiye"})
     assert r["ok"]
     rec = s.order_record
@@ -103,3 +105,11 @@ def test_call_list_excludes_dnc():
 
 def test_end_call_requires_confirmed_order_for_order_outcome(s):
     assert s.run_tool("end_call", {"outcome": "order_placed", "summary": "x"})["ok"] is False
+
+
+def test_speech_cleanup_brands_and_gender():
+    from agent.llm import clean_speech
+    assert clean_speech("मैं मारico से बोल रहा हूँ") == "मैं Marico से बोल रही हूँ"
+    assert clean_speech("मैं मैरिको से, पैराशूट और सफ़ोला भेज सकता हूँ") == "मैं Marico से, Parachute और Saffola भेज सकती हूँ"
+    assert clean_speech("நான் மாரிகோவில் இருந்து") == "நான் மாரிகோவில் இருந்து"   # no half-Latin words
+    assert clean_speech("Calling from Marico about Parachute 500 ml.") == "Calling from Marico about Parachute 500 ml."

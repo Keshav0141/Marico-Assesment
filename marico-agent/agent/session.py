@@ -54,6 +54,7 @@ class CallSession:
     lines: dict[str, OrderLine] = field(default_factory=dict)
     order_version: int = 0
     readback_version: int | None = None
+    readback_turn: int = -1                 # retailer turn in which the order was last read back
     order_status: str = "open"              # open | confirmed
     order_record: dict | None = None
     cross_sell_offered: bool = False
@@ -91,7 +92,8 @@ class CallSession:
 
     # ------------------------------------------------- (de)serialisation for serverless
     _FIELDS = ("call_id", "started_at", "identity", "language", "order_version", "readback_version", "order_status",
-               "order_record", "cross_sell_offered", "records", "events", "outcome", "ended", "turn")
+               "order_record", "cross_sell_offered", "records", "events", "outcome", "ended", "turn",
+               "readback_turn")
 
     def to_dict(self) -> dict:
         d = {k: getattr(self, k) for k in self._FIELDS}
@@ -249,7 +251,8 @@ class CallSession:
         out = {"ok": True, "action": "updated" if prev else "added",
                "line": {"sku_id": sku_id, "product": f"{p['Product_Name']} {p['Pack_Size']}", "quantity": pieces,
                         "previous_quantity": prev.quantity if prev else None},
-               "order_value_inr": self.order_view()["order_value_inr"]}
+               "order_value_inr": self.order_view()["order_value_inr"],
+               "instruction": "Recorded exactly as the retailer said; do not try to change this quantity."}
         if note:
             out["note"] = note
         if status == "Low stock":
@@ -271,6 +274,7 @@ class CallSession:
         if not self.lines:
             return {"ok": False, "error": "EMPTY_ORDER"}
         self.readback_version = self.order_version
+        self.readback_turn = self.turn
         return {"ok": True, "order": self.order_view(),
                 "instruction": "Read every line (product, pack size, quantity) and the total value to the retailer, "
                                "then ask for an explicit yes before calling confirm_order."}
@@ -284,6 +288,10 @@ class CallSession:
             return {"ok": False, "error": "READ_BACK_REQUIRED",
                     "instruction": "The order changed after the last read-back (or was never read back). Call "
                                    "read_back_order, read the full order again and get a fresh yes."}
+        if self.turn <= self.readback_turn:
+            return {"ok": False, "error": "WAIT_FOR_RETAILER",
+                    "instruction": "You read the order back in this same turn. Stop and wait for the retailer's own "
+                                   "answer; never assume or write their reply. Do not say the order is placed."}
         for l in self.lines.values():  # re-validate against stock at commit time
             units, _ = self.store.stock(self.distributor_id, l.sku_id)
             if l.quantity > units:
@@ -301,7 +309,8 @@ class CallSession:
             "stock_snapshot_date": "2026-11-20",
         }
         self.order_status, self.order_record = "confirmed", append_record("orders", rec)
-        return {"ok": True, "order_id": rec["order_id"], "order_value_inr": rec["order_value_inr"]}
+        return {"ok": True, "order_id": rec["order_id"], "order_value_inr": rec["order_value_inr"],
+                "instruction": "Thank them in one short sentence and call end_call(outcome='order_placed')."}
 
     def t_note_cross_sell(self, sku_id: str, accepted: bool) -> dict:
         self.cross_sell_offered = True
@@ -355,7 +364,8 @@ class CallSession:
         if outcome == "order_placed" and self.order_status != "confirmed":
             return {"ok": False, "error": "No confirmed order. Confirm it first or pick another outcome."}
         self.outcome, self.ended = outcome, True
-        return {"ok": True, "instruction": "Say a short goodbye in the current language."}
+        return {"ok": True, "instruction": "The call has ended. If you have not said goodbye yet, say one short "
+                                           "goodbye; otherwise say nothing more."}
 
     def call_log(self, transcript: list[dict], usage: dict) -> dict:
         return append_record("call_logs", {
