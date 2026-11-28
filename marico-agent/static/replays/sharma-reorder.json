@@ -32,7 +32,8 @@
     "outcome": null,
     "ended": false
    },
-   "events": []
+   "events": [],
+   "agent_audio": "/static/replays/sharma-reorder/00-agent.wav"
   },
   {
    "retailer": "Namaste, main Ramesh Sharma hoon, owner. Haan, mere paas do minute hain.",
@@ -230,7 +231,8 @@
      "turn": 1
     }
    ],
-   "agent_audio": "/static/replays/sharma-reorder/01-agent.wav"
+   "agent_audio": "/static/replays/sharma-reorder/01-agent.wav",
+   "retailer_audio": "/static/replays/sharma-reorder/01-retailer.wav"
   },
   {
    "retailer": "Pichli baar ki tarah 12 bottlen hi chahiye.",
@@ -286,7 +288,8 @@
      "turn": 2
     }
    ],
-   "retailer_audio": "/static/replays/sharma-reorder/02-retailer.wav"
+   "retailer_audio": "/static/replays/sharma-reorder/02-retailer.wav",
+   "agent_audio": "/static/replays/sharma-reorder/02-agent.wav"
   },
   {
    "retailer": "Haan, 11 pouch le lete hain.",
@@ -394,7 +397,9 @@
      },
      "turn": 3
     }
-   ]
+   ],
+   "retailer_audio": "/static/replays/sharma-reorder/03-retailer.wav",
+   "agent_audio": "/static/replays/sharma-reorder/03-agent.wav"
   },
   {
    "retailer": "Haan, pakka kar dijiye.",
@@ -486,7 +491,9 @@
      },
      "turn": 4
     }
-   ]
+   ],
+   "retailer_audio": "/static/replays/sharma-reorder/04-retailer.wav",
+   "agent_audio": "/static/replays/sharma-reorder/04-agent.wav"
   }
  ],
  "final_state": {

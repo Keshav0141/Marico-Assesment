@@ -342,7 +342,8 @@
      "turn": 2
     }
    ],
-   "retailer_audio": "/static/replays/complaint-callback/02-retailer.wav"
+   "retailer_audio": "/static/replays/complaint-callback/02-retailer.wav",
+   "agent_audio": "/static/replays/complaint-callback/02-agent.wav"
   }
  ],
  "final_state": {

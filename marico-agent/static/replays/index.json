@@ -26,7 +26,7 @@
   "recorded": "2026-11-27",
   "model": "gemini · auto",
   "turns": 5,
-  "unvoiced": 7
+  "unvoiced": 0
  },
  {
   "id": "complaint-callback",
@@ -40,6 +40,6 @@
   "recorded": "2026-11-27",
   "model": "gemini · auto",
   "turns": 3,
-  "unvoiced": 1
+  "unvoiced": 0
  }
 ]
