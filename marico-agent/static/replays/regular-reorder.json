@@ -32,7 +32,8 @@
     "outcome": null,
     "ended": false
    },
-   "events": []
+   "events": [],
+   "agent_audio": "/static/replays/regular-reorder/00-agent.wav"
   },
   {
    "retailer": "Namaste, main Anand Stores ka malik hoon, mere paas do minute hain.",
@@ -199,7 +200,9 @@
      },
      "turn": 1
     }
-   ]
+   ],
+   "retailer_audio": "/static/replays/regular-reorder/01-retailer.wav",
+   "agent_audio": "/static/replays/regular-reorder/01-agent.wav"
   },
   {
    "retailer": "14.",
@@ -254,7 +257,8 @@
      },
      "turn": 2
     }
-   ]
+   ],
+   "retailer_audio": "/static/replays/regular-reorder/02-retailer.wav"
   },
   {
    "retailer": "17. bas, itna hi.",
@@ -441,7 +445,8 @@
      },
      "turn": 4
     }
-   ]
+   ],
+   "retailer_audio": "/static/replays/regular-reorder/04-retailer.wav"
   },
   {
    "retailer": "Haan, sahi hai.",
