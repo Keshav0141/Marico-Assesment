@@ -307,7 +307,7 @@ async function buildScale(file) {
   s.addText("Source: Retailer_Preferences, 100 outlets in the case data", { x: 0.6, y: 6.2, w: 5.6, h: 0.3, fontSize: 10, color: C.accent5, margin: 0, isTextBox: true });
   const st = [
     ["≈ 4,200", "concurrent calls in the 5–7 PM peak", "200,000 calls in 2 hours × 2.5 min; ≈ 6,700 lines with retries"],
-    ["≈ 2,300", "concurrent calls if the peak is flattened", "Due outlets can be called ±1 day and across their other windows"],
+    ["≈ 2,600", "concurrent calls if the peak is flattened", "Spread over all 8 window hours; due outlets can move ±1 day"],
     ["58k", "tokens per order call (measured)", "14 model requests for the brief's example order on Gemini Flash-Lite"],
     ["≈ ₹0.5", "AI cost per call at small-model list prices", "vs ≈ ₹12–15 for a human telecaller call (assumption to validate)"],
   ];
@@ -317,14 +317,14 @@ async function buildScale(file) {
     s.addText(label, { x: 9.1, y, w: 3.6, h: 0.45, fontSize: 15, bold: true, color: C.text1, margin: 0, valign: "top", isTextBox: true });
     s.addText(sub, { x: 9.1, y: y + 0.45, w: 3.6, h: 0.65, fontSize: 12, color: C.accent5, margin: 0, valign: "top", isTextBox: true });
   });
-  s.addText("Latency: 4–6 s per turn on the free tier today. Target under 1.5 s with streaming speech, a paid tier and fewer tool round trips.",
+  s.addText("Latency (measured live): 1.5–3 s for most turns on the free tier, slower on cold starts. Target under 1.5 s with streaming speech and a paid tier.",
             { x: 6.7, y: 6.55, w: 6.0, h: 0.4, fontSize: 12, italic: true, color: C.text2, margin: 0, isTextBox: true });
-  s.addNotes("Assumptions: average connected call 2.5 minutes; 1.6 dial attempts per connected call; INR 85 per USD; small-model list price about USD 0.10 per million input tokens. Token count is measured from a real prototype call. All cost figures are estimates to be confirmed in the pilot.");
+  s.addNotes("Assumptions: average connected call 2.5 minutes; 1.6 dial attempts per connected call; flattened case = 5 lakh calls x 2.5 min spread over the 8 hours of calling windows (10-12, 12-14, 15-17, 17-19); INR 85 per USD; small-model list price about USD 0.10 per million input tokens. Token count is measured from a real prototype call. All cost figures are estimates to be confirmed in the pilot.");
 
   // ---- 3. Geographies and languages
   pres.addSection({ title: "Geographies and languages" });
   s = pres.addSlide({ masterName: "Content", sectionTitle: "Geographies and languages" });
-  s.addText("A new language or region is config plus an eval run", { placeholder: "title" });
+  s.addText("Languages are config; the pilot proves the payoff", { placeholder: "title" });
   s.addChart(pres.charts.BAR, [{ name: "Retailers", labels: ["Hindi", "Tamil", "Gujarati", "Marathi", "Telugu", "Kannada", "Malayalam", "Bengali", "Odia", "Assamese"],
                                   values: [30, 15, 10, 10, 10, 5, 5, 5, 5, 5] }], {
     x: 0.6, y: 1.5, w: 4.6, h: 5.1, barDir: "bar", chartColors: [HEX.accent1],
@@ -335,8 +335,8 @@ async function buildScale(file) {
   });
   const pillars = [
     ["MdTranslate", "Languages", "Native-script replies and a code-level language-switch check are built in for 10 languages (tested in Hindi, Tamil and English). Each new language adds an STT/TTS voice, a brand and SKU vocabulary list, and a pass of the scenario suite."],
-    ["MdPublic", "Geographies", "Distributor clusters map to regions. A stateless agent tier scales out per region, data stays in India, and orders reach each distributor's OMS through an event bus."],
-    ["MdChecklist", "Quality and compliance", "The scenario suite runs on every prompt or model change. Calls are sampled for weekly review, DNC and consent follow TRAI DLT rules, and a human desk takes every escalation."],
+    ["MdPublic", "Geographies and compliance", "Distributor clusters map to regions; a stateless agent tier scales out per region and data stays in India. The scenario suite runs on every change, DNC and consent follow TRAI DLT rules."],
+    ["MdChecklist", "Business impact to prove in the pilot", "Every due outlet called in its window and language (31 of 100 today). One cross-sell per call, median ₹468 (~8% of a typical order): +2–3% order value at 25–35% uptake. Out-of-stock demand at 43 outlets logged. ≈ ₹0.5 AI cost per call."],
   ];
   pillars.forEach(([ic, h, body], i) => {
     const y = 1.5 + i * 1.75;
@@ -345,7 +345,7 @@ async function buildScale(file) {
     s.addText(h, { x: 6.6, y: y + 0.15, w: 5.9, h: 0.4, fontSize: 16, bold: true, color: C.text2, margin: 0, isTextBox: true });
     s.addText(body, { x: 6.6, y: y + 0.55, w: 5.9, h: 0.95, fontSize: 13, color: C.text1, valign: "top", margin: 0, isTextBox: true });
   });
-  s.addNotes("The language mix in the sample shows why the agent cannot be Hindi-only: 70% of retailers prefer another language. The provider-agnostic LLM layer lets each region use the model that handles its languages best.");
+  s.addNotes("The language mix in the sample shows why the agent cannot be Hindi-only: 70% of retailers prefer another language. The provider-agnostic LLM layer lets each region use the model that handles its languages best. Business impact (computed from the case workbook): 31 callable outlets are due today; the agent's cross-sell offer has a median value of INR 468, about 8% of a typical order, so 25-35% uptake adds about 2-3% to order value and one SKU to the outlet's range (10 of 20 today); 43 outlets have a due SKU out of stock at their distributor, which the agent logs as lost demand. Productivity: a telecaller makes about 80-100 calls a day, the agent tier makes thousands at once and people handle only escalations. Conversion is A/B-tested against human telecallers in the pilot.");
 
   await pres.writeFile({ fileName: file });
   await applyTheme(file, THEME);

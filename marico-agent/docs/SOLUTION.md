@@ -15,7 +15,7 @@ The agent reads Marico's synthetic workbook as supplied (`data/Marico_Synthetic_
 **Issues we found in the data:**
 - **Do-not-call retailers:** R001, R025 and R082 are flagged. R001 is the first row, so a naive demo would call a do-not-call retailer.
 - **Counts in the README differ from the sheets:** it says 100 inventory rows and 20 scenarios; the sheets have 200 and 19.
-- **Stale cross-sell tags:** 11 retailers tagged for a Parachute 200 → 500 ml trade-up already buy 500 ml, 10 tagged for an oats cross-sell already buy oats, and 9 tagged for Livon / Set Wet already buy both. Six trade-up and six Saffola Gold tags name a brand the retailer does not list as preferred. The agent treats a tag as a hint and checks it against purchase history and stock, falling back to what peer outlets of the same distributor buy.
+- **Stale cross-sell tags:** 11 retailers tagged for a Parachute 200 → 500 ml trade-up already buy 500 ml, all 13 tagged for an oats cross-sell already buy oats (8 of them two of the three oats SKUs), and 9 tagged for Livon / Set Wet already buy both. Six trade-up and six Saffola Gold tags name a brand the retailer does not list as preferred. The agent treats a tag as a hint and checks it against purchase history and stock, falling back to what peer outlets of the same distributor buy.
 - **Preferred brands vs history:** 354 of 1,000 purchase rows are for a brand the retailer does not list as preferred, so recommendations follow actual purchases, not the brand list.
 - **Frequency vs order size:** the two have a correlation of −0.82. Retailers who order often place small orders; those who order rarely place large ones.
 - **Due items out of stock:** 43 of 100 retailers have at least one due SKU that is out of stock at their distributor. That is lost sales the agent can surface (see section 3).
@@ -58,7 +58,9 @@ The agent reads Marico's synthetic workbook as supplied (`data/Marico_Synthetic_
 - **Stock:** no quantity above distributor stock and no out-of-stock SKU.
 - **Units:** no guessed box-to-piece conversion.
 - **Mishearing:** an unusually large quantity must be confirmed a second time.
+- **Not the owner:** if the speaker says they are the owner's son, wife or staff, identity cannot be confirmed, so no history is revealed.
 - **Read-back:** an order can be confirmed only after it has been read back, and any change after the read-back means it has to be read back again.
+- **Retailer's yes:** the order is confirmed only on a retailer turn that follows the read-back, never in the same model step.
 - **Discounts:** there is no discount tool at all.
 
 `tests/test_rules.py` checks all of these without calling the model.
@@ -87,9 +89,9 @@ The agent also writes `callbacks`, `complaints`, `escalations`, `dnc_updates`, `
 | Connected calls per day | 500,000 |
 | Peak window (17:00–19:00, 40%) | 200,000 calls in 120 min ≈ 1,670 calls a minute |
 | Concurrent live calls at peak | 1,670 × 2.5 ≈ **4,200** (≈ 6,700 channels including retries) |
-| If the peak is flattened (call due retailers ±1 day and spread across windows) | ≈ 2,000–2,500 concurrent |
+| If the peak is flattened (due retailers called ±1 day, spread over the 8 window hours) | 500,000 × 2.5 min ÷ 480 min ≈ **2,600** concurrent |
 
-**Estimated model cost per call:** about 20 model requests per call, each with roughly 3–4k input tokens (the prompt was trimmed for free tiers) and 150 output tokens. That is about 70k input and 3k output tokens per call, so 5 lakh calls a day comes to about 35 billion input tokens a day. At this volume, cost decides the design:
+**Measured model use per call:** the brief's example order (R039, ₹5,160) took 14 model requests and about 59k tokens, almost all input (58.4k in, 0.5k out). Across 26 test order calls on the official data it was 41–77k tokens (median 47k) and about 12 requests. So 5 lakh calls a day comes to about 25–30 billion input tokens a day. Latency measured on the live site: 1.5–3 s for most turns, slower on serverless cold starts. At this volume, cost decides the design:
 - **Small, fast model for routine turns.** Use a Flash-Lite-class model or a hosted open-weight model such as Qwen or gpt-oss. At these models' paid prices of roughly $0.05–0.10 per million input tokens, that is about ₹0.5 or less per call.
 - **Larger model for hard turns only.** Complaints and edge cases go to a larger model.
 - **Cache the fixed prompt and catalogue** so they aren't re-sent at full price on every request.
@@ -138,18 +140,18 @@ Baseline from the dataset:
 - 100 outlets
 - about ₹17.3 lakh a month
 - about 216 orders a month
-- 9.2 of 20 SKUs stocked per outlet
-- 52 outlets due today
+- 10 of 20 SKUs bought per outlet
+- 31 outlets due today (plus 3 do-not-call outlets that are skipped)
 
 | Lever | Mechanism | Indicative effect (to validate in the pilot) |
 |---|---|---|
 | Retailer engagement | Every due outlet is called inside its preferred window, in its own language. Callbacks are honoured automatically. | Coverage of due outlets goes from whatever telecaller capacity allows to 100%. |
 | Calling productivity | One telecaller manages about 80–100 calls a day. The agent runs thousands of calls at once, and people handle only escalations. | Human effort goes to the roughly 10–15% of calls that need judgment. |
 | Order conversion | The call comes when the outlet is due, opens with their last quantities and suggests a sensible amount. | Measure conversion per call against human telecallers (A/B by beat). |
-| Average order value | One cross-sell per call. In this data its median value is ₹489, about 12% of a typical order. | At a 25–35% acceptance rate, about +3–4% order value. |
-| Assortment | Each retailer holds 9.2 of 20 SKUs. Cross-sells target the gaps (oats, Livon/Set Wet, the 500 ml trade-up). | Track SKUs per outlet each month. |
+| Average order value | One cross-sell per call. In this data its median value is ₹468, about 8% of a typical order. | At a 25–35% acceptance rate, about +2–3% order value. |
+| Assortment | Each retailer buys 10 of the 20 SKUs. Cross-sells target the gaps (oats, Livon/Set Wet, the 500 ml trade-up). | Track SKUs per outlet each month. |
 | Cost per order | Rough model and telephony cost per call vs about ₹12–15 for a human call. | A small model keeps the AI cost to about ₹0.5 or less per call, before telephony and speech costs. |
-| Supply signals | 35 of 100 outlets have a due SKU that is out of stock at their distributor. The agent records this lost demand. | Feed it into distributor replenishment, so less demand goes unmet. |
+| Supply signals | 43 of 100 outlets have a due SKU that is out of stock at their distributor. The agent records this lost demand. | Feed it into distributor replenishment, so less demand goes unmet. |
 | Market intelligence | Competitor promotions and prices are captured as structured records. | Gives brand teams a weekly view by city. |
 
 ## 4. From prototype to production (E)
