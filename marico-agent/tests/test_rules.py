@@ -46,6 +46,22 @@ def test_owner_phrases_are_not_blocked(words):
     assert not_owner_words(words) is None, words
 
 
+@pytest.mark.parametrize("words,sku,blocked", [
+    ("500 ml ke 15 aur 200 ml ke 10 de dijiye.", "P009", True),   # seen live: ml order written as oats 500 g
+    ("500 ml ke 15 aur 200 ml ke 10 de dijiye.", "P001", False),
+    ("Haan, 10 litre bhej dena.", "P006", False),                  # litres of a 1-litre pack are fine
+    ("oats 12 kar do aur 200 ml ke 10", "P010", False),            # product named: trust the choice
+    ("2 kg wala bhej do", "P003", True),
+    ("15 bhej do", "P009", False),                                 # no size said: nothing to check
+])
+def test_size_mismatch_blocks_wrong_item(words, sku, blocked):
+    sess = CallSession(load_store(), "R039")
+    sess.run_tool("verify_identity", {"status": "confirmed"})
+    sess.retailer_text = words
+    r = sess.run_tool("set_order_line", {"sku_id": sku, "quantity": 10})
+    assert (r.get("error") == "SIZE_MISMATCH") is blocked, r
+
+
 def test_account_context_matches_brief_example(s):
     ctx = s.run_tool("get_account_context", {})
     hist = {h["sku"]: h for h in ctx["history"]}

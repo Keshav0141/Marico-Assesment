@@ -11,6 +11,7 @@ its way around it:
 """
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -27,6 +28,16 @@ PIECE_WORDS = {"piece", "pieces", "bottle", "bottles", "pouch", "pouches", "pack
 UNIT_ALIASES = {"darjan": "dozen", "दर्जन": "dozen", "box_or_case": "box", "dabba": "box", "डब्बा": "box", "डिब्बा": "box",
                 "पेटी": "box", "बॉक्स": "box", "कार्टन": "box", "பெட்டி": "box", "లీటర్": "litre", "लीटर": "litre",
                 "லிட்டர்": "litre", "किलो": "kg"}
+
+
+# Pack sizes said with a unit: "500 ml", "1 litre", "2kg", "500 एमएल". Volume vs weight is all the size check needs.
+_SIZE = re.compile(r"\d+(?:\.\d+)?\s*(ml|millilitres?|ltrs?|litres?|liters?|l|gms?|grams?|g|kgs?|kilos?|"
+                   r"एमएल|मिलीलीटर|मिली|लीटर|ग्राम|किलो)(?![a-z])")
+_VOLUME = {"ml", "millilitre", "millilitres", "ltr", "ltrs", "litre", "litres", "liter", "liters", "l", "एमएल", "मिलीलीटर", "मिली", "लीटर"}
+
+
+def size_kinds(text: str) -> set[str]:
+    return {"volume" if u in _VOLUME else "weight" for u in _SIZE.findall((text or "").lower())}
 
 
 @dataclass
@@ -64,6 +75,7 @@ class CallSession:
     ended: bool = False
     turn: int = 0                           # retailer turn number (0 = opening)
     not_owner_said: str | None = None       # this turn's words saying the speaker is not the owner (set by the agent loop)
+    retailer_text: str = ""                 # this turn's retailer words (set by the agent loop), for the size check
 
     def __post_init__(self):
         self.r = self.store.retailer(self.retailer_id)
@@ -193,6 +205,22 @@ class CallSession:
             out["alternatives"] = logic.alternatives(self.store, sku_id, self.distributor_id)
         return out
 
+    def _size_mismatch(self, p: dict) -> dict | None:
+        """The retailer named only volume sizes ("500 ml") but this SKU is sold by weight ("500 g"), or the
+        reverse, and did not name the product: the agent has picked the wrong item. Seen live: 'Parachute
+        500 ml ke 15' written as Saffola Oats 500 g right after the agent had asked about oats."""
+        said = size_kinds(self.retailer_text)
+        mine = "volume" if p["Pack_Size_Unit"] == "ml" else "weight"
+        if not said or mine in said:
+            return None
+        words = set(re.findall(r"[a-z]{4,}", self.retailer_text.lower()))
+        if words & set(re.findall(r"[a-z]{4,}", p["Product_Name"].lower())):
+            return None                       # they named this product, so trust the agent's choice
+        return {"ok": False, "error": "SIZE_MISMATCH", "heard": self.retailer_text[:160],
+                "instruction": f"The retailer gave {' and '.join(sorted(said))} sizes, but {p['SKU_ID']} "
+                               f"({p['Product_Name']} {p['Pack_Size']}) is sold by {mine}. Use search_products to "
+                               f"find the item that matches the size they said, or ask which product they mean."}
+
     def t_set_order_line(self, sku_id: str, quantity: float, spoken_unit: str = "piece",
                          confirm_large: bool = False) -> dict:
         """Add or REPLACE the quantity for one SKU (changing 10 -> 15 sets 15, never 25)."""
@@ -201,6 +229,8 @@ class CallSession:
         p = self.store.product(sku_id)
         if not p:
             return {"ok": False, "error": f"Unknown SKU {sku_id}. Use search_products."}
+        if (e := self._size_mismatch(p)):
+            return e
         unit = (spoken_unit or "piece").strip().lower()
         unit = UNIT_ALIASES.get(unit, unit)
         note = None

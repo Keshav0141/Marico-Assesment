@@ -32,7 +32,7 @@ Submission for the Marico × IIT Madras case study. **Asha** is an AI sales rep 
 5. Open http://localhost:8000 in Chrome or Edge.
 6. Pick **R039, Anand Stores (Patna),** and press **📞 Call**. Or press **✨ Guide** and choose an option.
 
-To check the business rules without any key, run `python -m pytest -q tests` (27 tests).
+To check the business rules without any key, run `python -m pytest -q tests` (33 tests).
 
 ## What the website shows
 

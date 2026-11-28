@@ -202,6 +202,7 @@ class BaseAgent:
             msg += f"\n[Check: {h}]"
         if re.search(VAGUE_QTY, retailer_text.lower()):
             msg += f"\n[Check: {VAGUE_HINT}]"
+        self.session.retailer_text = retailer_text
         self.session.not_owner_said = not_owner_words(retailer_text) if self.session.identity != "confirmed" else None
         if self.session.not_owner_said:
             msg += ("\n[Check: the speaker says they are not the owner. Call verify_identity('wrong_person') and reveal "
@@ -354,7 +355,7 @@ class CompatAgent(BaseAgent):
     def _connect(self, name: str, model: str | None = None):
         p = PROVIDERS[name]
         self.provider = name
-        self.client = self._openai.OpenAI(api_key=provider_key(name), base_url=p["base_url"], max_retries=1, timeout=45)
+        self.client = self._openai.OpenAI(api_key=provider_key(name), base_url=p["base_url"], max_retries=0, timeout=25)   # a hung model is skipped, not retried
         self.model = model or next((m for m in model_chain(name, self.client)
                                     if _COOLDOWN.get(f"{name}/{m}", 0) < time.time()), None) or resolve_model(name, self.client)
 
@@ -398,7 +399,7 @@ class CompatAgent(BaseAgent):
         for prov in [self.provider, self.backup]:
             if not prov or not provider_key(prov):
                 continue
-            client = self._openai.OpenAI(api_key=provider_key(prov), base_url=PROVIDERS[prov]["base_url"], max_retries=0)
+            client = self._openai.OpenAI(api_key=provider_key(prov), base_url=PROVIDERS[prov]["base_url"], max_retries=0, timeout=15)
             out += [(prov, m) for m in model_chain(prov, client) if (prov, m) not in out]
         return out
 
