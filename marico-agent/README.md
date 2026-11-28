@@ -22,16 +22,16 @@ This is a voice agent that calls a retailer, confirms who they are, speaks their
    ```powershell
    python server.py
    ```
-5. Open http://localhost:8000 **in Chrome or Edge**. Speech input and output use the browser's built-in Web Speech API, which is free.
+5. Open http://localhost:8000 **in Chrome or Edge**. Speech input uses the browser's built-in Web Speech API. Replies use the device's voice for the language, or Gemini's free text-to-speech voice when the device has none (common for Hindi and Tamil on Windows).
 
 The agent uses Gemini Flash-Lite through Google's OpenAI-compatible endpoint. If Gemini's free per-minute or per-day quota runs out during a call, it switches to Groq for the rest of the call. Model names are discovered from your key automatically; to pin one, set `GEMINI_MODEL` or `GROQ_MODEL`. With a paid Anthropic key you can set `LLM_PROVIDER=claude`.
 
 **Placing a call:**
 1. Pick a retailer from the call list. **R039, Sharma General Store,** reproduces the brief's example call.
-2. Press **Start call**.
-3. Talk to the agent using the 🎤 button, or type. The *Surprise-scenario lines* drawer sends common situations with one click.
+2. Press **📞 Call**.
+3. Talk to the agent using the 🎤 button, or type. The *💬 Quick retailer lines* drawer sends common situations with one click.
 
-**Watching what happens:** the right-hand panel shows the order as it is captured, the follow-up records and the agent's tool trace. Records are written to `outputs/*.jsonl`.
+**Watching what happens:** the right-hand panel shows the order as it is captured, the follow-up records and **🧠 Asha's decisions** in plain words (the raw tool trace is folded underneath). Records are written to `outputs/*.jsonl`.
 
 **Testing the page without any key:** run `python server.py --fake`. This replays only the scripted Sharma ji call. It is a check of the page and server, not the agent.
 
@@ -53,7 +53,11 @@ agent/store.py     data access (workbook -> retailer, catalogue, history, stock)
 agent/logic.py     when to call, how much to suggest, cross-sell selection, alternatives
 agent/session.py   call state machine + the tools the LLM can call (all hard rules live here)
 agent/llm.py       system prompt + tool loop (Gemini / Groq via OpenAI-compatible API, or Claude)
+agent/scenarios.py the 19 Call_Scenarios: retailer briefs, pass/fail checks, simulated retailer
+agent/state.py     signed call-state token (serverless hosts spread one call across instances)
+agent/tts.py       Gemini text-to-speech for devices with no voice for the call language
 agent/config.py    loads .env
-server.py          FastAPI API + serves static/index.html (voice console)
-tests/             rule tests, plumbing test, scenario runner, scripted fake client
+server.py          FastAPI API + serves static/index.html (voice console, scenario lab, dashboard)
+static/replays/    recorded real calls (turns + audio), played as a demo and when the AI is busy
+tests/             rule tests, plumbing test, scenario runner, replay recorder, scripted fake client
 ```

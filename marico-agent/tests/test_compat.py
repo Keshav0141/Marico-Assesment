@@ -40,6 +40,8 @@ def test_tool_loop_and_backup_switch(tmp_path, monkeypatch):
             step = script.pop(0)
             if step == "RATE":
                 raise openai.RateLimitError("quota", response=NS(status_code=429, headers={}, request=None), body=None)
+            if step == "BUSY":
+                raise openai.InternalServerError("high demand", response=NS(status_code=503, headers={}, request=None), body=None)
             return NS(choices=[NS(message=step)], usage=NS(prompt_tokens=1, completion_tokens=1))
 
     monkeypatch.setattr(openai, "OpenAI", lambda **kw: NS(chat=NS(completions=Completions())))
@@ -53,3 +55,22 @@ def test_tool_loop_and_backup_switch(tmp_path, monkeypatch):
     groq = [m for m in seen[-1]["messages"] if m.get("tool_calls")][0]
     assert "extra_content" in gem["tool_calls"][0]          # Gemini thought signature round-trips
     assert "extra_content" not in groq["tool_calls"][0]     # Groq gets plain OpenAI messages
+
+
+def test_overloaded_model_moves_to_backup(tmp_path, monkeypatch):
+    """A 503 'model is experiencing high demand' must not fail the call: the next model takes the turn."""
+    monkeypatch.setattr(store_mod, "OUTPUTS", tmp_path)
+    for k, v in {"GEMINI_API_KEY": "x", "GROQ_API_KEY": "y", "GEMINI_MODEL": "m2", "GROQ_MODEL": "g2"}.items():
+        monkeypatch.setenv(k, v)
+    script = ["BUSY", NS(content="Namaste Sharma ji!", tool_calls=None)]
+
+    class Completions:
+        def create(self, **kw):
+            step = script.pop(0)
+            if step == "BUSY":
+                raise openai.InternalServerError("high demand", response=NS(status_code=503, headers={}, request=None), body=None)
+            return NS(choices=[NS(message=step)], usage=NS(prompt_tokens=1, completion_tokens=1))
+
+    monkeypatch.setattr(openai, "OpenAI", lambda **kw: NS(chat=NS(completions=Completions())))
+    a = CompatAgent(CallSession(load_store(), "R039"), "gemini", "groq")
+    assert a.start() == "Namaste Sharma ji!" and a.provider == "groq"

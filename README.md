@@ -30,9 +30,9 @@ Submission for the Marico × IIT Madras case study. **Asha** is an AI sales rep 
    python server.py
    ```
 5. Open http://localhost:8000 in Chrome or Edge.
-6. Pick **R039, Sharma General Store,** and press **Start call**.
+6. Pick **R039, Sharma General Store,** and press **📞 Call**. Or press **✨ Guide** and choose an option.
 
-To check the business rules without any key, run `python -m pytest -q tests` (14 tests).
+To check the business rules without any key, run `python -m pytest -q tests` (18 tests).
 
 ## What the website shows
 

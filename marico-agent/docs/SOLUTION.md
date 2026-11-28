@@ -56,7 +56,7 @@ R039 is set up to match the brief's "Sharma ji" call. The pipeline reloads from 
 |---|---|---|
 | Voice interface | Browser console (FastAPI + Web Speech API), hands-free turn-taking | Telephony provider (e.g. Exotel or Plivo SIP) with streaming audio, barge-in and voice-activity detection |
 | Speech-to-text | Browser STT; recogniser language follows the agent's `switch_language` | Streaming Indic STT (e.g. Sarvam, Google Chirp, Deepgram) tuned on the SKU and brand vocabulary. Low-confidence results are passed to the agent as a flag. |
-| Text-to-speech | Browser voices for the language code | Neural Indic TTS with a consistent agent voice per language |
+| Text-to-speech | The device's voice for the language code, or Gemini's free TTS voice when the device has none | Neural Indic TTS with a consistent agent voice per language |
 | Language model | Gemini Flash-Lite (free tier) through an OpenAI-compatible tool-calling loop. It switches to Groq (gpt-oss / Qwen, free tier) when Gemini's quota runs out. Claude is supported as a paid option. | Choose the model per route: a small, cheap model for routine turns, a larger one for complaints and edge cases (see the cost table below). The provider can be changed through configuration alone. |
 | Conversation logic | System prompt for tone and flow; **rules enforced in code** | Same, plus prompt and version control and an evaluation suite (`tests/run_scenarios.py`) in CI |
 | Recommendation engine | Deterministic rules in `logic.py` | The same rules, plus a learned model (propensity × margin) once real order data exists |

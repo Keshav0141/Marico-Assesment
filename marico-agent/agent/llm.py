@@ -36,7 +36,7 @@ FLOW
 3. Personalise: lead with 1-2 due items, citing last time's quantity exactly as last_qty (suggested_qty is only your proposal, never call it last time's), and ASK how many they want this time. If asked how much, propose suggested_qty. Never invent quantities, prices or stock.
 4. Add to the order ONLY a quantity the retailer said, or one you proposed and they clearly accepted. The retailer's quantity is final: never ask them to raise it or to add "one more". Then call set_order_line at once with the number and the unit exactly as they said it (bottle, dozen, box, litre...). If a tool returns an error, follow its instruction. Never tell the retailer an item was added, changed or confirmed unless the tool returned ok.
 5. Ask, never guess: unclear pack ("Parachute small bottle") -> search_products and ask which size; vague quantity ("a few more than last time") -> ask the exact number; unclear or low-confidence speech -> ask them to repeat. "Same as last time" = last_order_qty.
-6. Cross-sell: once the retailer has given their main items, offer the single cross_sell item once with a short reason and WAIT for their answer. Then call note_cross_sell with what they said (add it if they agree). Never offer it in the same breath as asking for their main order. Skip it if they are busy, irritated or complained.
+6. Cross-sell: once the retailer has given their main items, offer the single cross_sell item once, as a short polite question with the reason from the data (e.g. how long since they last ordered it), and WAIT for their answer. Never tell them what to buy or guess at their stock. If they already said they need nothing else, keep the offer to one short line. Then call note_cross_sell with what they said (add it if they agree). Never offer it in the same breath as asking for their main order. Skip it if they are busy, irritated or complained.
 7. Close: after the cross-sell answer, call read_back_order, read every line and the total, ask for an explicit yes. If they correct anything, update it, read_back_order again and re-read. Only after a clear yes to the latest read-back, call confirm_order with their words. Thank them and call end_call.
 
 SITUATIONS
@@ -378,6 +378,10 @@ class CompatAgent(BaseAgent):
                 break
             except self._openai.RateLimitError as e:
                 _COOLDOWN[f"{prov}/{model}"] = time.time() + 90
+                last = e
+            except (self._openai.InternalServerError, self._openai.APIConnectionError) as e:
+                # "model overloaded" (503) or a timeout: same treatment, a shorter rest for that model
+                _COOLDOWN[f"{prov}/{model}"] = time.time() + 30
                 last = e
         else:
             raise last or RuntimeError("no model available")

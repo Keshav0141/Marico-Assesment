@@ -133,7 +133,7 @@ class Simulator:
                         self.name, self.model = name, model
                         return text
                 return "[HANGUP]"
-            except self._openai.RateLimitError as e:
+            except (self._openai.RateLimitError, self._openai.InternalServerError, self._openai.APIConnectionError) as e:
                 last = e
         raise last
 

@@ -117,7 +117,7 @@ async function buildSolution(file) {
   s.addText("→ Read back, retailer says yes: order SO-… for ₹5,435 confirmed in the OMS", { x: 8.6, y: 3.1, w: 3.95, h: 0.65, fontSize: 12, bold: true, color: C.accent3, margin: 0, isTextBox: true });
   // stat callouts
   const stats = [["19/19", "call scenarios from the brief pass"], ["10", "Indian languages built in; Hindi, Tamil and English switching tested"],
-                 ["8", "hard rules enforced in code, not the prompt"], ["₹0", "to run the prototype (free LLM tier + browser speech)"]];
+                 ["8", "hard rules enforced in code, not the prompt"], ["₹0", "to run the prototype (free LLM and voice tiers)"]];
   stats.forEach(([big, small], i) => {
     const x = 0.6 + i * 3.05;
     s.addText(big, { x, y: 5.35, w: 2.8, h: 0.9, fontSize: 44, bold: true, color: C.accent2, margin: 0, fontFace: THEME.headFontFace, isTextBox: true });
@@ -134,7 +134,7 @@ async function buildSolution(file) {
       ["MdSchedule", "Call scheduler", "Due ratio × monthly value, preferred window, skips do-not-call"],
       ["MdPhoneInTalk", "Voice channel", "Browser console today; SIP telephony in production"]] },
     { head: "2  Understand & speak", x: 3.75, boxes: [
-      ["MdSettingsVoice", "Speech in / out", "Web Speech STT + TTS today; streaming Indic STT/TTS next"],
+      ["MdSettingsVoice", "Speech in / out", "Browser STT, Gemini voice today; streaming Indic STT/TTS next"],
       ["MdPsychology", "Conversation engine", "Gemini Flash-Lite with tool calling; Groq backup; language-switch detector"]] },
     { head: "3  Act with guardrails", x: 6.9, boxes: [
       ["MdRule", "16 tools", "Search, stock, order lines, read-back, confirm, callback, complaint, escalate, DNC, insight"],
@@ -165,18 +165,18 @@ async function buildSolution(file) {
   const rows = [
     ["Voice channel", "Browser voice console (FastAPI + HTML), hands-free turn-taking", "SIP / PSTN telephony with barge-in and voice-activity detection"],
     ["Speech-to-text", "Browser Web Speech API, low-confidence flag passed to the agent", "Streaming Indic STT tuned on brand and SKU vocabulary"],
-    ["Text-to-speech", "Browser voices, picked by language code", "Neural Indic TTS with one consistent voice per language"],
+    ["Text-to-speech", "Device voice, or Gemini TTS natural voice when the device has none", "Neural Indic TTS with one consistent voice per language"],
     ["Language model", "Gemini 3.5 Flash-Lite (free) via OpenAI-compatible API; Groq gpt-oss backup", "Small model for routine turns, larger model for complaints and edge cases"],
     ["Conversation logic", "Prompt for tone and flow; 16 tools; language and intent cues in code", "Same, with versioned prompts and evals in CI"],
     ["Recommendations", "Rules: due SKUs, one-cycle quantity, validated cross-sell", "Rules + learned propensity × margin model"],
     ["Data & integration", "Excel workbook in memory; JSONL order and ticket records", "DMS / OMS / CRM APIs, DNC registry, event bus"],
-    ["Quality", "14 offline tests + 19 simulated-retailer scenarios", "Scenario suite on every change, weekly call review"],
+    ["Quality", "18 offline tests + 19 simulated-retailer scenarios; recorded real calls as fallback", "Scenario suite on every change, weekly call review"],
   ];
   const tbl = [[hdr("Layer"), hdr("Prototype (built, ₹0 to run)"), hdr("Production")]].concat(rows.map((r, i) => r.map((t, j) => ({
     text: t, options: { fontSize: 13, bold: j === 0, color: j === 0 ? HEX.dk2 : HEX.dk1, fill: { color: i % 2 ? HEX.lt1 : HEX.lt2 } } }))));
   s.addTable(tbl, { x: 0.6, y: 1.5, w: 12.1, colW: [2.1, 5.0, 5.0], border: { type: "solid", pt: 0.5, color: "D5E3DD" },
                     valign: "middle", margin: [0.05, 0.1, 0.05, 0.1], rowH: 0.6, objectName: "Stack table" });
-  s.addNotes("Every component of the prototype runs on free tiers: Gemini free API key, Groq free key as backup, browser speech. The provider is a configuration setting, so moving to a paid or self-hosted model needs no code change.");
+  s.addNotes("Every component of the prototype runs on free tiers: Gemini free API key (also used for the natural TTS voice), Groq free key as backup, browser speech recognition. If the free tier is busy, the site plays recorded real calls instead of failing. The provider is a configuration setting, so moving to a paid or self-hosted model needs no code change.");
 
   // ---- 4. Integrations
   pres.addSection({ title: "Integrations" });
