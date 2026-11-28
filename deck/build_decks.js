@@ -117,7 +117,7 @@ async function buildSolution(file) {
   s.addText("→ Retailer says yes: order SO-91CE65BECF for ₹5,160 confirmed in the OMS", { x: 8.6, y: 3.1, w: 3.95, h: 0.65, fontSize: 12, bold: true, color: C.accent3, margin: 0, isTextBox: true });
   // stat callouts
   const stats = [["19/19", "call scenarios from the brief pass"], ["10", "Indian languages built in; Hindi, Tamil and English switching tested"],
-                 ["8", "hard rules enforced in code, not the prompt"], ["₹0", "to run the prototype (free LLM and voice tiers)"]];
+                 ["9", "hard rules enforced in code, not the prompt"], ["₹0", "to run the prototype (free LLM and voice tiers)"]];
   stats.forEach(([big, small], i) => {
     const x = 0.6 + i * 3.05;
     s.addText(big, { x, y: 5.35, w: 2.8, h: 0.9, fontSize: 44, bold: true, color: C.accent2, margin: 0, fontFace: THEME.headFontFace, isTextBox: true });
@@ -138,7 +138,7 @@ async function buildSolution(file) {
       ["MdPsychology", "Conversation engine", "Gemini Flash-Lite with tool calling; Groq backup; language-switch detector"]] },
     { head: "3  Act with guardrails", x: 6.9, boxes: [
       ["MdRule", "16 tools", "Search, stock, order lines, read-back, confirm, callback, complaint, escalate, DNC, insight"],
-      ["MdVerified", "Order state machine", "Identity gate · stock cap · no box guessing · read-back versioning · no discount tool"]] },
+      ["MdVerified", "Order state machine", "Identity gate · stock cap · size check · no box guessing · read-back versioning · no discount tool"]] },
     { head: "4  Systems of record", x: 10.05, boxes: [
       ["MdStorage", "Reads", "Retailer master, catalogue, purchase history, distributor stock"],
       ["MdShoppingCart", "Writes", "OMS order JSON, CRM callbacks / complaints / escalations, DNC list, market insights"]] },
@@ -170,7 +170,7 @@ async function buildSolution(file) {
     ["Conversation logic", "Prompt for tone and flow; 16 tools; language and intent cues in code", "Same, with versioned prompts and evals in CI"],
     ["Recommendations", "Rules: due SKUs, one-cycle quantity, validated cross-sell", "Rules + learned propensity × margin model"],
     ["Data & integration", "Excel workbook in memory; JSONL order and ticket records", "DMS / OMS / CRM APIs, DNC registry, event bus"],
-    ["Quality", "27 offline tests + 19 simulated-retailer scenarios; recorded real calls as fallback", "Scenario suite on every change, weekly call review"],
+    ["Quality", "33 offline tests + 19 simulated-retailer scenarios; recorded real calls as fallback", "Scenario suite on every change, weekly call review"],
   ];
   const tbl = [[hdr("Layer"), hdr("Prototype (built, ₹0 to run)"), hdr("Production")]].concat(rows.map((r, i) => r.map((t, j) => ({
     text: t, options: { fontSize: 13, bold: j === 0, color: j === 0 ? HEX.dk2 : HEX.dk1, fill: { color: i % 2 ? HEX.lt1 : HEX.lt2 } } }))));
@@ -248,9 +248,10 @@ async function buildSolution(file) {
   const fixed = ["Kept Hindi after a switch to English → language detector",
                  "Promised a callback, never booked it → intent cue + retry",
                  "Read 'don't call again' as wrong person → DNC rule",
-                 "Told the owner's son the order history → identity block in code"];
-  s.addText(fixed.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < fixed.length - 1, paraSpaceAfter: 6 } })),
-            { x: 8.9, y: 3.95, w: 3.6, h: 2.5, fontSize: 13, color: C.background1, valign: "top", margin: 0, isTextBox: true });
+                 "Told the owner's son the order history → identity block in code",
+                 "Wrote '500 ml' as Saffola Oats 500 g → size check in code"];
+  s.addText(fixed.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < fixed.length - 1, paraSpaceAfter: 4 } })),
+            { x: 8.9, y: 3.95, w: 3.6, h: 2.55, fontSize: 12, color: C.background1, valign: "top", margin: 0, isTextBox: true });
   s.addNotes("Scenario results with transcripts are in docs/scenario_results.md in the repository. The rules on the left are implemented in agent/logic.py and agent/session.py.");
 
   await pres.writeFile({ fileName: file });
@@ -336,7 +337,7 @@ async function buildScale(file) {
   const pillars = [
     ["MdTranslate", "Languages", "Native-script replies and a code-level language-switch check are built in for 10 languages (tested in Hindi, Tamil and English). Each new language adds an STT/TTS voice, a brand and SKU vocabulary list, and a pass of the scenario suite."],
     ["MdPublic", "Geographies and compliance", "Distributor clusters map to regions; a stateless agent tier scales out per region and data stays in India. The scenario suite runs on every change, DNC and consent follow TRAI DLT rules."],
-    ["MdChecklist", "Business impact to prove in the pilot", "Every due outlet called in its window and language (31 of 100 today). One cross-sell per call, median ₹468 (~8% of a typical order): +2–3% order value at 25–35% uptake. Out-of-stock demand at 43 outlets logged. ≈ ₹0.5 AI cost per call."],
+    ["MdChecklist", "Business impact to prove in the pilot", "Every due outlet called in its window and language (31 of 100 today). One cross-sell per call, median ₹468 (~8% of a typical order): +2–3% order value at 25–35% uptake. 43 of 100 outlets have a due item out of stock. ≈ ₹0.5 AI cost per call."],
   ];
   pillars.forEach(([ic, h, body], i) => {
     const y = 1.5 + i * 1.75;

@@ -48,9 +48,9 @@ To check the business rules without any key, run `python -m pytest -q tests` (33
 - **Every brief scenario passes:** all 19 call scenarios pass, played by a simulated retailer and graded in code.
 - **Free to run:** the prototype uses Gemini Flash-Lite's free tier, falls back to Groq when Gemini's quota runs out, and uses the browser's built-in speech.
 - **Hard rules in code, not in the prompt:**
-  - no account details until the person confirms who they are
+  - no account details until the person confirms they are the owner (a son or staff member is refused)
   - no quantity above distributor stock
-  - no guessed box-to-piece conversion
+  - no guessed box-to-piece conversion, and no gram item when the retailer said ml
   - an order is confirmed only after the current version is read back
   - no discount tool exists
 

@@ -29,7 +29,7 @@ The agent reads Marico's synthetic workbook as supplied (`data/Marico_Synthetic_
                                                                   │   │
                                                                   ▼   │
                          ┌──────────── Conversation engine (agent/llm.py) ───────────┐
-                         │  LLM (Claude) + system prompt  ◄──►  tool loop            │
+                         │  LLM (Gemini Flash-Lite, Groq backup) ◄──► tool loop      │
                          └──────────────────────────────┬─────────────────────────────┘
                                                         │ tool calls (JSON)
                          ┌──────────────────────────────▼─────────────────────────────┐
@@ -57,13 +57,14 @@ The agent reads Marico's synthetic workbook as supplied (`data/Marico_Synthetic_
 - **Identity:** no account data until the person confirms they are the named retailer.
 - **Stock:** no quantity above distributor stock and no out-of-stock SKU.
 - **Units:** no guessed box-to-piece conversion.
+- **Size check:** if the retailer gave only ml sizes, a gram item cannot be added (and the reverse), unless they named that product.
 - **Mishearing:** an unusually large quantity must be confirmed a second time.
 - **Not the owner:** if the speaker says they are the owner's son, wife or staff, identity cannot be confirmed, so no history is revealed.
 - **Read-back:** an order can be confirmed only after it has been read back, and any change after the read-back means it has to be read back again.
 - **Retailer's yes:** the order is confirmed only on a retailer turn that follows the read-back, never in the same model step.
 - **Discounts:** there is no discount tool at all.
 
-`tests/test_rules.py` checks all of these without calling the model.
+`tests/test_rules.py` checks all nine without calling the model.
 
 **Structured order record** (what goes to the distributor OMS):
 ```json
@@ -157,7 +158,7 @@ Baseline from the dataset:
 ## 4. From prototype to production (E)
 
 1. **Real data and integration.** Replace the synthetic workbook with live data. Connect read and write APIs for the DMS, OMS and CRM. Add idempotent order submission and a retailer master keyed on the phone number.
-2. **Telephony and speech.** Add a SIP dialler, streaming STT and TTS with interruption (barge-in), a target response delay under 1.2 seconds, and an SKU and brand vocabulary for the speech recogniser. Recognise dialects (Hinglish, Tanglish and so on).
+2. **Telephony and speech.** Add a SIP dialler, streaming STT and TTS with interruption (barge-in), a target response delay under 1.5 seconds, and an SKU and brand vocabulary for the speech recogniser. Recognise dialects (Hinglish, Tanglish and so on).
 3. **Safety and compliance.** Consent and TRAI DLT registration, do-not-call sync, PII redaction in logs, call-recording disclosure, an audit trail, and a human release gate in the early phases.
 4. **Quality loop.** Expand the scenario suite with real call transcripts. Run regression evaluations on every prompt or model change. Review call samples by hand each week. Score calls with an LLM against a rubric.
 5. **Intelligence.** Use a learned propensity model for what and how much to suggest, schemes from Marico's promotion calendar (only through an approved-scheme tool), and route-to-market signals (stock-outs, competitor activity).

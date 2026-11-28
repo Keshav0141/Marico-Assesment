@@ -29,7 +29,7 @@ The agent uses Gemini Flash-Lite through Google's OpenAI-compatible endpoint. If
 **Placing a call:**
 1. Pick a retailer from the call list. **R039, Anand Stores (Patna),** is closest to the brief's example: it last bought 16 × Parachute 500 ml and 8 × 200 ml, and is tagged for Saffola Gold.
 2. Press **📞 Call**.
-3. Talk to the agent using the 🎤 button, or type. The *💬 Quick retailer lines* drawer sends common situations with one click.
+3. Answer as the shopkeeper: tap a **Try saying** suggestion, use the 🎤 button, or type. **🎲 Test a tricky case** sends the brief's surprise situations (language switch, out-of-stock, complaint, boxes, callback) with one click. The 🌙 button switches to dark mode.
 
 **Watching what happens:** the right-hand panel shows the order as it is captured, the follow-up records and **🧠 Asha's decisions** in plain words (the raw tool trace is folded underneath). Records are written to `outputs/*.jsonl`.
 

@@ -346,7 +346,7 @@
       <div class="wstats">
         <div><b>19/19</b><span>brief scenarios pass</span></div>
         <div><b>10</b><span>Indian languages built in</span></div>
-        <div><b>8</b><span>business rules enforced in code</span></div>
+        <div><b>9</b><span>business rules enforced in code</span></div>
         <div><b>≈ ₹0.5</b><span>AI cost per call</span></div>
       </div>
     </div>
@@ -791,7 +791,7 @@ function updateVoiceNote(){
   const name = Object.keys(LANGS).find(k => LANGS[k] === langCode) || langCode;
   const v = pickVoice(langCode);
   $('#voiceNote').textContent = useCloud()
-    ? `☁️ Natural cloud voice (Gemini TTS)${v ? '' : ` — this device has no ${name} voice`}. Adds ~3–5 s per reply.`
+    ? `☁️ Natural cloud voice (Gemini TTS)${v ? '' : ` — this device has no ${name} voice`}. Adds about 5 s per reply.`
     : `🔊 Device voice: ${v ? v.name : 'browser default'}`;
 }
 let currentAudio = null;
@@ -980,7 +980,7 @@ async function renderDashboard(){
     tile(p.due, 'outlets due today', `${p.not_due} not yet due`),
     tile(lakh(p.due_monthly_value_inr), 'monthly value of due outlets'),
     tile(p.dnc, 'do-not-call outlets skipped'),
-    tile(d.stockouts.reduce((a,s) => a + s.outlets, 0), 'due outlets hit by a stock-out', `${d.stockouts.length} distributors affected`),
+    tile(d.stockouts.reduce((a,s) => a + s.outlets, 0), 'due outlets hit by a stock-out', `of ${p.due} due today · ${d.stockouts.length} distributors`),
   ].join('');
   const winOrder = ['10:00-12:00','12:00-14:00','15:00-17:00','17:00-19:00'];
   const win = winOrder.map(w => ({label: w, v: (d.windows.find(x => x[0] === w) || [w,0])[1]}));
