@@ -1,4 +1,7 @@
-"""Data access layer over the 7-sheet workbook (stand-in for the DMS / order system)."""
+"""Data access layer over the official 7-sheet case workbook (stand-in for the DMS / order system).
+
+The workbook is read as supplied; `_normalise` maps its column names onto the names the rest of the
+code uses and derives the few fields the logic needs (pack size in ml/g, a salutation)."""
 from __future__ import annotations
 
 import json
@@ -12,10 +15,10 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-WORKBOOK = ROOT / "data" / "Marico_CaseStudy_Data_Full.xlsx"
+WORKBOOK = ROOT / "data" / "Marico_Synthetic_Data_Final.xlsx"   # as supplied by Marico
 # Serverless hosts (Vercel) only allow writes under /tmp; records written there are ephemeral.
 OUTPUTS = Path("/tmp/marico-outputs") if os.environ.get("VERCEL") else ROOT / "outputs"
-REF_DATE = date(2026, 11, 26)
+REF_DATE = date(2026, 11, 20)   # the data's "today": order dates + days since last order, and the stock snapshot
 
 LANG_CODES = {"Hindi": "hi-IN", "English": "en-IN", "Tamil": "ta-IN", "Gujarati": "gu-IN", "Marathi": "mr-IN",
               "Telugu": "te-IN", "Kannada": "kn-IN", "Malayalam": "ml-IN", "Bengali": "bn-IN", "Odia": "or-IN",
@@ -64,7 +67,8 @@ class Store:
         toks = [t for t in re.split(r"[^a-z0-9]+", query.lower()) if t]
         syn = {"oil": ["oil"], "coconut": ["coconut", "parachute"], "serum": ["serum", "livon"], "gel": ["gel"],
                "deo": ["deodorant"], "deodorant": ["deodorant"], "oats": ["oats"], "amla": ["amla", "nihar"],
-               "gold": ["gold"], "litre": ["l"], "liter": ["l"], "ltr": ["l"], "kg": ["kg"]}
+               "gold": ["gold"], "litre": ["litre", "l"], "liter": ["litre", "l"], "ltr": ["litre", "l"], "l": ["litre", "l"],
+               "kg": ["kg"], "honey": ["honey"], "cream": ["cream"]}
         scored = []
         for sku, p in self.products.iterrows():
             hay = f"{p.Brand} {p.Product_Name} {p.Pack_Size} {p.Category} {p.Selling_Unit}".lower()
@@ -98,17 +102,51 @@ class Store:
         return d
 
 
+# The workbook has no owner names. When the shop is named after a family name ("Gupta Traders"), the
+# agent may say "Gupta ji"; otherwise it asks for the owner of the shop and addresses them without a name.
+SURNAMES = {"Sharma", "Gupta", "Patel"}
+
+
+def _pack_size(text: str) -> tuple[float, str]:
+    """'1 litre' -> (1000, 'ml'), '500 g' -> (500, 'g'), '1 kg' -> (1000, 'g')."""
+    m = re.match(r"\s*([\d.]+)\s*([a-zA-Z]+)", str(text))
+    if not m:
+        return float("nan"), ""
+    v, u = float(m.group(1)), m.group(2).lower()
+    if u in ("l", "litre", "litres", "liter", "ltr"):
+        return v * 1000, "ml"
+    if u in ("kg", "kilo"):
+        return v * 1000, "g"
+    return v, ("ml" if u == "ml" else "g")
+
+
+def _normalise(retailers, products, history):
+    retailers = retailers.rename(columns={"Retailer_Segment": "Segment"})
+    first = retailers.Retailer_Name.str.split().str[0]
+    retailers["Owner_Name"] = ""                                  # not in the data
+    retailers["Salutation"] = [f"{w} ji" if w in SURNAMES else "" for w in first]
+    products = products.copy()
+    sizes = products.Pack_Size.map(_pack_size)
+    products["Pack_Size_Value"] = [v for v, _ in sizes]
+    products["Pack_Size_Unit"] = [u for _, u in sizes]
+    history = history.rename(columns={"Order_Date": "Last_Order_Date",
+                                      "Last_Order_Quantity_Units": "Last_Order_Qty",
+                                      "Previous_Order_Quantity_Units": "Previous_Order_Qty",
+                                      "Average_Monthly_Quantity_Units": "Avg_Monthly_Qty"})
+    return retailers, products, history
+
+
 @lru_cache(maxsize=1)
 def load_store(path: str = str(WORKBOOK)) -> Store:
     x = pd.ExcelFile(path)
     rd = lambda s: pd.read_excel(x, sheet_name=s)
-    inv = rd("Distributor_Inventory")
+    retailers, products, history = _normalise(rd("Retailer_Master"), rd("Product_Master"), rd("Purchase_History"))
     return Store(
-        retailers=rd("Retailer_Master").set_index("Retailer_ID"),
+        retailers=retailers.set_index("Retailer_ID"),
         prefs=rd("Retailer_Preferences").set_index("Retailer_ID"),
-        products=rd("Product_Master").set_index("SKU_ID"),
-        history=rd("Purchase_History"),
-        inventory=inv.set_index(["Distributor_ID", "SKU_ID"]),
+        products=products.set_index("SKU_ID"),
+        history=history,
+        inventory=rd("Distributor_Inventory").set_index(["Distributor_ID", "SKU_ID"]),
         scenarios=rd("Call_Scenarios"),
     )
 

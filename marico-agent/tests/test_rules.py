@@ -14,7 +14,7 @@ def tmp_outputs(tmp_path, monkeypatch):
 
 @pytest.fixture
 def s():
-    sess = CallSession(load_store(), "R039")   # Sharma ji, distributor D003
+    sess = CallSession(load_store(), "R039")   # Anand Stores, Patna, distributor D004
     sess.run_tool("verify_identity", {"status": "confirmed"})
     return sess
 
@@ -28,32 +28,50 @@ def test_privacy_gate_before_identity():
     assert sess.run_tool("get_account_context", {})["ok"] is False
 
 
+@pytest.mark.parametrize("words", ["Main Anand ke beta hoon, papa ka shop sambhal raha hoon",
+                                   "Main unki wife hoon", "Malik abhi dukaan pe nahi hain", "I'm his son, I just work here"])
+def test_not_owner_cannot_be_confirmed(words):           # CS15: privacy enforced in code
+    from agent.llm import not_owner_words
+    sess = CallSession(load_store(), "R039")
+    sess.not_owner_said = not_owner_words(words)
+    assert sess.not_owner_said, words
+    r = sess.run_tool("verify_identity", {"status": "confirmed"})
+    assert r["error"] == "SPEAKER_SAID_NOT_OWNER" and sess.identity != "confirmed"
+    assert sess.run_tool("get_account_context", {})["error"] == "IDENTITY_NOT_CONFIRMED"
+
+
+@pytest.mark.parametrize("words", ["Haan ji, main hi malik hoon", "haan beta bolo, main Anand Stores se", "Yes, I own this shop"])
+def test_owner_phrases_are_not_blocked(words):
+    from agent.llm import not_owner_words
+    assert not_owner_words(words) is None, words
+
+
 def test_account_context_matches_brief_example(s):
     ctx = s.run_tool("get_account_context", {})
     hist = {h["sku"]: h for h in ctx["history"]}
-    assert hist["P003"]["last_qty"] == 12 and hist["P002"]["last_qty"] == 8
+    assert hist["P001"]["last_qty"] == 16 and hist["P002"]["last_qty"] == 8   # Parachute 500 ml / 200 ml
     assert ctx["cross_sell"]["sku"] == "P006"
 
 
 def test_quantity_change_replaces_not_adds(s):            # CS04
-    s.run_tool("set_order_line", {"sku_id": "P003", "quantity": 10, "spoken_unit": "piece"})
-    s.run_tool("set_order_line", {"sku_id": "P003", "quantity": 15, "spoken_unit": "piece"})
+    s.run_tool("set_order_line", {"sku_id": "P001", "quantity": 10, "spoken_unit": "piece"})
+    s.run_tool("set_order_line", {"sku_id": "P001", "quantity": 15, "spoken_unit": "piece"})
     assert s.order_view()["lines"][0]["quantity"] == 15
 
 
 def test_box_is_never_guessed(s):                        # CS07
-    r = s.run_tool("set_order_line", {"sku_id": "P003", "quantity": 2, "spoken_unit": "box"})
+    r = s.run_tool("set_order_line", {"sku_id": "P001", "quantity": 2, "spoken_unit": "box"})
     assert r["error"] == "NEEDS_CLARIFICATION" and not s.lines
 
 
 def test_dozen_and_litre_conversion(s):
     assert s.run_tool("set_order_line", {"sku_id": "P002", "quantity": 1, "spoken_unit": "dozen"})["line"]["quantity"] == 12
-    assert s.run_tool("set_order_line", {"sku_id": "P006", "quantity": 10, "spoken_unit": "litre"})["line"]["quantity"] == 10
+    assert s.run_tool("set_order_line", {"sku_id": "P006", "quantity": 10, "spoken_unit": "litre"})["line"]["quantity"] == 10  # README: 10 litres = 10 units
     assert s.run_tool("set_order_line", {"sku_id": "P007", "quantity": 10, "spoken_unit": "litre"})["line"]["quantity"] == 2
-    assert s.run_tool("set_order_line", {"sku_id": "P003", "quantity": 1.3, "spoken_unit": "litre"})["error"] == "NEEDS_CLARIFICATION"
+    assert s.run_tool("set_order_line", {"sku_id": "P001", "quantity": 1.3, "spoken_unit": "litre"})["error"] == "NEEDS_CLARIFICATION"
 
 
-def test_out_of_stock_rejected_with_alternative():      # CS03
+def test_out_of_stock_rejected_with_alternative():      # CS03: Livon Serum 100 ml has zero stock at D001
     sess = CallSession(load_store(), "R001".replace("1", "4"))  # R004 -> D001, where P012 is out of stock
     assert sess.distributor_id == "D001"
     sess.run_tool("verify_identity", {"status": "confirmed"})
@@ -62,20 +80,20 @@ def test_out_of_stock_rejected_with_alternative():      # CS03
 
 
 def test_stock_cap(s):                                  # CS13
-    units, _ = s.store.stock("D003", "P001")
-    r = s.run_tool("set_order_line", {"sku_id": "P001", "quantity": units + 5, "spoken_unit": "piece"})
+    units, _ = s.store.stock("D004", "P002")          # Parachute 200 ml: 19 at D004
+    r = s.run_tool("set_order_line", {"sku_id": "P002", "quantity": units + 5, "spoken_unit": "piece"})
     assert r["error"] == "EXCEEDS_STOCK" and r["available_units"] == units
 
 
 def test_unusually_large_needs_reconfirm(s):            # CS18-style mishearing
-    r = s.run_tool("set_order_line", {"sku_id": "P003", "quantity": 80, "spoken_unit": "piece"})
+    r = s.run_tool("set_order_line", {"sku_id": "P001", "quantity": 80, "spoken_unit": "piece"})
     assert r["error"] == "UNUSUALLY_LARGE"
-    r = s.run_tool("set_order_line", {"sku_id": "P003", "quantity": 80, "spoken_unit": "piece", "confirm_large": True})
+    r = s.run_tool("set_order_line", {"sku_id": "P001", "quantity": 80, "spoken_unit": "piece", "confirm_large": True})
     assert r["ok"]
 
 
 def test_readback_required_and_invalidated_by_change(s):  # CS17
-    s.run_tool("set_order_line", {"sku_id": "P003", "quantity": 15, "spoken_unit": "piece"})
+    s.run_tool("set_order_line", {"sku_id": "P001", "quantity": 15, "spoken_unit": "piece"})
     assert s.run_tool("confirm_order", {"retailer_confirmation_quote": "haan"})["error"] == "READ_BACK_REQUIRED"
     s.run_tool("read_back_order", {})
     s.run_tool("set_order_line", {"sku_id": "P002", "quantity": 10, "spoken_unit": "piece"})
@@ -86,8 +104,8 @@ def test_readback_required_and_invalidated_by_change(s):  # CS17
     r = s.run_tool("confirm_order", {"retailer_confirmation_quote": "haan confirm kar dijiye"})
     assert r["ok"]
     rec = s.order_record
-    assert rec["retailer_id"] == "R039" and rec["distributor_id"] == "D003"
-    assert rec["order_value_inr"] == 15 * 193 + 10 * 82
+    assert rec["retailer_id"] == "R039" and rec["distributor_id"] == "D004"
+    assert rec["order_value_inr"] == 15 * 176 + 10 * 84          # Distributor_Billing_Price_INR
     assert s.run_tool("set_order_line", {"sku_id": "P001", "quantity": 1})["error"] == "ORDER_ALREADY_CONFIRMED"
 
 
@@ -117,3 +135,10 @@ def test_speech_cleanup_brands_and_gender():
     assert clean_speech("ชर्मा जी, धन्यवाद।") == "जी, धन्यवाद।"   # a stray Thai letter: drop the garbled word
     assert clean_speech("شर्मा जी, आपका आर्डर पक्का हो गया है") == "जी, आपका आर्डर पक्का हो गया है"   # or Arabic
     assert clean_speech("অর্ডার ଅର୍ଡର ఆర్డర్ ఆർഡർ") == "অর্ডার ଅର୍ଡର ఆర్డర్ ఆർഡർ"   # Indian scripts are kept
+
+
+def test_official_workbook_is_used():
+    st = load_store()
+    assert st.product_label("P001") == "Parachute Coconut Oil 500 ml" and st.product_label("P006") == "Saffola Gold 1 litre"
+    assert len(st.history) == 1000 and len(st.retailers) == 100
+    assert st.retailer("R059")["Salutation"] == "Sharma ji" and st.retailer("R039")["Salutation"] == ""

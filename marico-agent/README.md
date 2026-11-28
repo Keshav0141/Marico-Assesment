@@ -3,7 +3,7 @@
 This is a voice agent that calls a retailer, confirms who they are, speaks their language, recommends products from their purchase history, captures an order, reads it back for confirmation and writes a structured order record for the distributor's order system. It also handles callbacks, complaints, requests for a person, do-not-call requests and out-of-stock items.
 
 - Solution note (architecture, business logic, impact, roadmap): [docs/SOLUTION.md](docs/SOLUTION.md)
-- Data: `data/Marico_CaseStudy_Data_Full.xlsx`, built by `data/build_data.py` from the 3 supplied sheets plus 4 stand-in sheets.
+- Data: `data/Marico_Synthetic_Data_Final.xlsx`, Marico's synthetic case workbook as supplied (all 7 sheets), read directly by `agent/store.py`.
 
 ## Run it (free API keys)
 
@@ -27,13 +27,13 @@ This is a voice agent that calls a retailer, confirms who they are, speaks their
 The agent uses Gemini Flash-Lite through Google's OpenAI-compatible endpoint. If Gemini's free per-minute or per-day quota runs out during a call, it switches to Groq for the rest of the call. Model names are discovered from your key automatically; to pin one, set `GEMINI_MODEL` or `GROQ_MODEL`. With a paid Anthropic key you can set `LLM_PROVIDER=claude`.
 
 **Placing a call:**
-1. Pick a retailer from the call list. **R039, Sharma General Store,** reproduces the brief's example call.
+1. Pick a retailer from the call list. **R039, Anand Stores (Patna),** is closest to the brief's example: it last bought 16 × Parachute 500 ml and 8 × 200 ml, and is tagged for Saffola Gold.
 2. Press **📞 Call**.
 3. Talk to the agent using the 🎤 button, or type. The *💬 Quick retailer lines* drawer sends common situations with one click.
 
 **Watching what happens:** the right-hand panel shows the order as it is captured, the follow-up records and **🧠 Asha's decisions** in plain words (the raw tool trace is folded underneath). Records are written to `outputs/*.jsonl`.
 
-**Testing the page without any key:** run `python server.py --fake`. This replays only the scripted Sharma ji call. It is a check of the page and server, not the agent.
+**Testing the page without any key:** run `python server.py --fake`. This replays only a scripted version of the brief's example call. It is a check of the page and server, not the agent.
 
 ## Tests
 

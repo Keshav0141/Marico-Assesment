@@ -101,12 +101,12 @@ async function buildSolution(file) {
   ], { x: 0.6, y: 4.7, w: 7.6, h: 0.4, fontSize: 13, color: HEX.accent6, margin: 0, isTextBox: true });
   // real call excerpt
   card(s, C, { x: 8.35, y: 0.55, w: 4.4, h: 3.35, fill: C.background1, name: "Call excerpt card" });
-  s.addText("Real call · Gemini Flash-Lite (free tier)", { x: 8.6, y: 0.7, w: 4.0, h: 0.35, fontSize: 11, bold: true, color: C.accent5, margin: 0, isTextBox: true });
+  s.addText("Real call · official case data, retailer R039", { x: 8.6, y: 0.7, w: 4.0, h: 0.35, fontSize: 11, bold: true, color: C.accent5, margin: 0, isTextBox: true });
   const conv = [
-    ["Agent", "रमेश जी, Parachute 500 ml की पिछली बार आपने 12 बोतल ली थीं, इस बार कितनी भेज दूँ?", true],
+    ["Agent", "Parachute Coconut Oil 500 ml पिछली बार आपने 16 पीस लिए थे, इस बार कितने पीस चाहिए?", true],
     ["Retailer", "500 ml ke 15 aur 200 ml ke 10 de dijiye.", false],
-    ["Agent", "Saffola Gold 1 L की पिछली बार आपने 10 पाउच लिए थे, उसके भी भिजवा दूँ?", true],
     ["Retailer", "Haan, 10 litre bhej dena.", false],
+    ["Agent", "… और Saffola Gold 1 litre के 10 पैक। कुल राशि ₹5,160 है। क्या यह पक्का कर दें?", true],
   ];
   const runs = [];
   conv.forEach(([who, text, deva], i) => {
@@ -114,7 +114,7 @@ async function buildSolution(file) {
     runs.push({ text, options: { color: C.text1, fontFace: deva ? DEVA : undefined, breakLine: i < conv.length - 1, paraSpaceAfter: 8 } });
   });
   s.addText(runs, { x: 8.6, y: 1.1, w: 3.95, h: 1.95, fontSize: 13, valign: "top", margin: 0, isTextBox: true });
-  s.addText("→ Read back, retailer says yes: order SO-… for ₹5,435 confirmed in the OMS", { x: 8.6, y: 3.1, w: 3.95, h: 0.65, fontSize: 12, bold: true, color: C.accent3, margin: 0, isTextBox: true });
+  s.addText("→ Retailer says yes: order SO-91CE65BECF for ₹5,160 confirmed in the OMS", { x: 8.6, y: 3.1, w: 3.95, h: 0.65, fontSize: 12, bold: true, color: C.accent3, margin: 0, isTextBox: true });
   // stat callouts
   const stats = [["19/19", "call scenarios from the brief pass"], ["10", "Indian languages built in; Hindi, Tamil and English switching tested"],
                  ["8", "hard rules enforced in code, not the prompt"], ["₹0", "to run the prototype (free LLM and voice tiers)"]];
@@ -123,7 +123,7 @@ async function buildSolution(file) {
     s.addText(big, { x, y: 5.35, w: 2.8, h: 0.9, fontSize: 44, bold: true, color: C.accent2, margin: 0, fontFace: THEME.headFontFace, isTextBox: true });
     s.addText(small, { x, y: 6.25, w: 2.75, h: 0.75, fontSize: 14, color: C.background1, margin: 0, valign: "top", isTextBox: true });
   });
-  s.addNotes("Asha is the AI agent. The excerpt is from a real test call on the free Gemini tier using the synthetic data (retailer R039). The stats come from the automated scenario suite and the code.");
+  s.addNotes("Asha is the AI agent. The excerpt is from a real test call on the free Gemini tier using Marico's synthetic case workbook (retailer R039, Anand Stores, Patna), with the retailer lines taken from the brief's example. The stats come from the automated scenario suite and the code.");
 
   // ---- 2. Architecture
   pres.addSection({ title: "Architecture" });
@@ -170,7 +170,7 @@ async function buildSolution(file) {
     ["Conversation logic", "Prompt for tone and flow; 16 tools; language and intent cues in code", "Same, with versioned prompts and evals in CI"],
     ["Recommendations", "Rules: due SKUs, one-cycle quantity, validated cross-sell", "Rules + learned propensity × margin model"],
     ["Data & integration", "Excel workbook in memory; JSONL order and ticket records", "DMS / OMS / CRM APIs, DNC registry, event bus"],
-    ["Quality", "18 offline tests + 19 simulated-retailer scenarios; recorded real calls as fallback", "Scenario suite on every change, weekly call review"],
+    ["Quality", "27 offline tests + 19 simulated-retailer scenarios; recorded real calls as fallback", "Scenario suite on every change, weekly call review"],
   ];
   const tbl = [[hdr("Layer"), hdr("Prototype (built, ₹0 to run)"), hdr("Production")]].concat(rows.map((r, i) => r.map((t, j) => ({
     text: t, options: { fontSize: 13, bold: j === 0, color: j === 0 ? HEX.dk2 : HEX.dk1, fill: { color: i % 2 ? HEX.lt1 : HEX.lt2 } } }))));
@@ -201,20 +201,20 @@ async function buildSolution(file) {
   card(s, C, { x: 8.25, y: 1.5, w: 4.45, h: 5.2, fill: C.text1, name: "Order JSON card" });
   s.addText("Order record sent to the OMS", { x: 8.45, y: 1.62, w: 4.1, h: 0.4, fontSize: 14, bold: true, color: C.accent2, margin: 0, isTextBox: true });
   const json = `{
-  "order_id": "SO-77119B9381",
+  "order_id": "SO-91CE65BECF",
   "retailer_id": "R039",
-  "distributor_id": "D003",
+  "distributor_id": "D004",
   "channel": "AI_TELECALL",
   "language": "Hindi",
   "lines": [
-    {"sku_id": "P003",
+    {"sku_id": "P001",
      "quantity": 15,
-     "unit_price_inr": 193,
-     "line_value_inr": 2895},
+     "unit_price_inr": 176,
+     "line_value_inr": 2640},
     {"sku_id": "P002", "quantity": 10},
     {"sku_id": "P006", "quantity": 10}
   ],
-  "order_value_inr": 5435,
+  "order_value_inr": 5160,
   "confirmation_status":
     "CONFIRMED_BY_RETAILER",
   "retailer_confirmation_quote":
@@ -248,7 +248,7 @@ async function buildSolution(file) {
   const fixed = ["Kept Hindi after a switch to English → language detector",
                  "Promised a callback, never booked it → intent cue + retry",
                  "Read 'don't call again' as wrong person → DNC rule",
-                 "Added a quantity nobody said → capture rule"];
+                 "Told the owner's son the order history → identity block in code"];
   s.addText(fixed.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < fixed.length - 1, paraSpaceAfter: 6 } })),
             { x: 8.9, y: 3.95, w: 3.6, h: 2.5, fontSize: 13, color: C.background1, valign: "top", margin: 0, isTextBox: true });
   s.addNotes("Scenario results with transcripts are in docs/scenario_results.md in the repository. The rules on the left are implemented in agent/logic.py and agent/session.py.");
@@ -308,7 +308,7 @@ async function buildScale(file) {
   const st = [
     ["≈ 4,200", "concurrent calls in the 5–7 PM peak", "200,000 calls in 2 hours × 2.5 min; ≈ 6,700 lines with retries"],
     ["≈ 2,300", "concurrent calls if the peak is flattened", "Due outlets can be called ±1 day and across their other windows"],
-    ["53k", "tokens per order call (measured)", "14 model requests for the Sharma ji order on Gemini Flash-Lite"],
+    ["58k", "tokens per order call (measured)", "14 model requests for the brief's example order on Gemini Flash-Lite"],
     ["≈ ₹0.5", "AI cost per call at small-model list prices", "vs ≈ ₹12–15 for a human telecaller call (assumption to validate)"],
   ];
   st.forEach(([big, label, sub], i) => {

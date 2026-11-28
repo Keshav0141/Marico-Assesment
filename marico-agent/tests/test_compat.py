@@ -24,12 +24,12 @@ def test_tool_loop_and_backup_switch(tmp_path, monkeypatch):
     for k, v in {"GEMINI_API_KEY": "x", "GROQ_API_KEY": "y", "GEMINI_MODEL": "m", "GROQ_MODEL": "g"}.items():
         monkeypatch.setenv(k, v)
     script = [
-        NS(content="Namaste Sharma ji!", tool_calls=None),
+        NS(content="Namaste ji!", tool_calls=None),
         NS(content=None, tool_calls=[_tc(1, "verify_identity", {"status": "confirmed"}, {"google": {"thought_signature": "s"}}),
                                      _tc(2, "get_account_context", {})]),
         NS(content="Pichhli baar 12 liye the.", tool_calls=None),
         "RATE",
-        NS(content=None, tool_calls=[_tc(3, "set_order_line", {"sku_id": "P003", "quantity": 15, "spoken_unit": "bottle"})]),
+        NS(content=None, tool_calls=[_tc(3, "set_order_line", {"sku_id": "P001", "quantity": 15, "spoken_unit": "bottle"})]),
         NS(content="15 add kar diya.", tool_calls=None),
     ]
     seen = []
@@ -46,15 +46,28 @@ def test_tool_loop_and_backup_switch(tmp_path, monkeypatch):
 
     monkeypatch.setattr(openai, "OpenAI", lambda **kw: NS(chat=NS(completions=Completions())))
     a = CompatAgent(CallSession(load_store(), "R039"), "gemini", "groq")
-    assert a.start() == "Namaste Sharma ji!"
+    assert a.start() == "Namaste ji!"
     a.reply("haan bataiye")
     assert a.session.identity == "confirmed"
     a.reply("500 ml ke 15")
-    assert a.provider == "groq" and a.session.lines["P003"].quantity == 15
+    assert a.provider == "groq" and a.session.lines["P001"].quantity == 15
     gem = [m for m in seen[2]["messages"] if m.get("tool_calls")][0]
     groq = [m for m in seen[-1]["messages"] if m.get("tool_calls")][0]
     assert "extra_content" in gem["tool_calls"][0]          # Gemini thought signature round-trips
     assert "extra_content" not in groq["tool_calls"][0]     # Groq gets plain OpenAI messages
+
+
+def test_gemini_gets_placeholder_signature_for_other_models_calls(monkeypatch):
+    """Gemini 3 rejects tool calls without a thought signature (HTTP 400) after a model switch."""
+    for k, v in {"GEMINI_API_KEY": "x", "GEMINI_MODEL": "m"}.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setattr(openai, "OpenAI", lambda **kw: NS(chat=NS(completions=None)))
+    a = CompatAgent(CallSession(load_store(), "R039"), "gemini", "")
+    a.messages = [{"role": "user", "content": "hi"},
+                  {"role": "assistant", "content": "", "_by": "groq/g",
+                   "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "verify_identity", "arguments": "{}"}}]}]
+    tc = a._wire_messages()[-1]["tool_calls"][0]
+    assert tc["extra_content"]["google"]["thought_signature"] == "skip_thought_signature_validator"
 
 
 def test_overloaded_model_moves_to_backup(tmp_path, monkeypatch):
@@ -62,7 +75,7 @@ def test_overloaded_model_moves_to_backup(tmp_path, monkeypatch):
     monkeypatch.setattr(store_mod, "OUTPUTS", tmp_path)
     for k, v in {"GEMINI_API_KEY": "x", "GROQ_API_KEY": "y", "GEMINI_MODEL": "m2", "GROQ_MODEL": "g2"}.items():
         monkeypatch.setenv(k, v)
-    script = ["BUSY", NS(content="Namaste Sharma ji!", tool_calls=None)]
+    script = ["BUSY", NS(content="Namaste ji!", tool_calls=None)]
 
     class Completions:
         def create(self, **kw):
@@ -73,4 +86,4 @@ def test_overloaded_model_moves_to_backup(tmp_path, monkeypatch):
 
     monkeypatch.setattr(openai, "OpenAI", lambda **kw: NS(chat=NS(completions=Completions())))
     a = CompatAgent(CallSession(load_store(), "R039"), "gemini", "groq")
-    assert a.start() == "Namaste Sharma ji!" and a.provider == "groq"
+    assert a.start() == "Namaste ji!" and a.provider == "groq"

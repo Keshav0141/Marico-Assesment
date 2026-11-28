@@ -8,14 +8,14 @@
    "Final read-back in English"
   ],
   "retailer_id": "R039",
-  "recorded": "2026-11-27",
+  "recorded": "2026-11-28",
   "model": "gemini · auto",
-  "turns": 4,
+  "turns": 5,
   "unvoiced": 0
  },
  {
-  "id": "sharma-reorder",
-  "title": "Sharma ji reorders, and takes the cross-sell",
+  "id": "regular-reorder",
+  "title": "A regular reorder, and the cross-sell",
   "shows": [
    "Verifies the owner",
    "Recommends from purchase history",
@@ -23,9 +23,9 @@
    "Reads back, then confirms"
   ],
   "retailer_id": "R039",
-  "recorded": "2026-11-27",
+  "recorded": "2026-11-28",
   "model": "gemini · auto",
-  "turns": 5,
+  "turns": 3,
   "unvoiced": 0
  },
  {
@@ -37,7 +37,7 @@
    "Books a callback time"
   ],
   "retailer_id": "R039",
-  "recorded": "2026-11-27",
+  "recorded": "2026-11-28",
   "model": "gemini · auto",
   "turns": 3,
   "unvoiced": 0

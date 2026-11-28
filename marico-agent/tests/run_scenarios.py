@@ -28,7 +28,7 @@ def simulate(sim: Simulator, sc: Scenario) -> Run:
     session = CallSession(store, sc.retailer)
     agent = create_agent(session)
     r = session.r
-    sim_sys = SIM_SYSTEM.format(owner=r["Owner_Name"], shop=r["Retailer_Name"], city=r["City"], brief=sc.brief)
+    sim_sys = SIM_SYSTEM.format(owner=r["Owner_Name"] or "the owner", shop=r["Retailer_Name"], city=r["City"], brief=sc.brief)
     sim_msgs: list[dict] = []
     turn_events = [list(session.events)]
     said = agent.start()

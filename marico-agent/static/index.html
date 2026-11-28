@@ -326,7 +326,7 @@
       </div>
     </div>
     <div class="wacts">
-      <button class="wact main" id="wTalk"><span class="ic">📞</span><b>Talk to Asha</b><span>Play the retailer yourself. She calls Sharma ji's kirana store; answer by voice or by typing.</span></button>
+      <button class="wact main" id="wTalk"><span class="ic">📞</span><b>Talk to Asha</b><span>Play the retailer yourself. She calls Anand Stores in Patna; answer by voice or by typing.</span></button>
       <button class="wact" id="wDemo"><span class="ic">🎧</span><b>Listen to a real call</b><span>No mic needed. Hear a full recorded call, both voices, while the order and Asha's decisions fill in on screen.</span></button>
       <button class="wact" id="wLab"><span class="ic">🎲</span><b>Watch 3 surprise scenarios</b><span>An AI plays a tricky retailer: language switch, out-of-stock, complaint and more. Each run is graded pass or fail.</span></button>
       <button class="wact" id="wDash"><span class="ic">📊</span><b>See the business view</b><span>Today's call plan, lost demand from stock-outs, cross-sell value and AI cost per call.</span></button>
@@ -357,7 +357,7 @@ let lastCall = null, callEvents = [], lastUsage = null, lastState = null, labRun
 
 const CHIPS = [
   ['Hindi → English', 'Actually let us continue in English. What is the price of Livon serum?'],
-  ['Out-of-stock ask', 'Saffola Masala Oats 500 gram ka pack bhi bhej do, 5 piece.'],
+  ['Out-of-stock ask', 'Parachute 1 litre wali bottle bhi bhej do, 5 piece.'],
   ['Complaint', 'Pichhli baar aapne galat quantity bheji thi, 12 ki jagah sirf 8 bottle aaye.'],
   ['Change quantity', 'Nahi nahi, 10 nahi, 15 kar dijiye.'],
   ['10 boxes', '10 box bhej dena.'],
@@ -425,14 +425,14 @@ async function selectRetailer(rid){
       .map(i=>`${esc(i.product)}: last ${i.last_order_qty} → suggest <b>${i.suggested_qty}</b>`).join(' · ');
   const xs = rec.cross_sell;
   $('#profile').className = '';
-  $('#profile').innerHTML = `<div><b>${esc(p.Retailer_Name)}</b> · ${esc(p.Owner_Name)} (${esc(p.Salutation)}) · ${esc(p.City)}, ${esc(p.State)}</div>
+  $('#profile').innerHTML = `<div><b>${esc(p.Retailer_Name)}</b> · ${p.Salutation ? 'addressed as ' + esc(p.Salutation) : 'owner (name not in data)'} · ${esc(p.City)}, ${esc(p.State)}</div>
     <div class="row"><span>${p.Retailer_ID}</span><span>${p.Outlet_Type}</span><span>${p.Segment}</span><span>Distributor ${p.Distributor_ID}</span>
     <span>${p.Preferred_Language}</span><span>Window ${p.Preferred_Calling_Window}</span><span>Brands: ${esc(p.Preferred_Brands)}</span>
     ${p.Do_Not_Call_Flag==='Yes'?'<span class="tag dnc">DO NOT CALL</span>':''}</div>
     <div style="margin-top:6px"><span style="color:var(--muted)">Due items:</span> ${core || '—'}</div>
     ${xs?`<div class="xs"><b>Planned ${xs.type.replace('_',' ')}:</b> ${esc(xs.product)} × ${xs.suggested_qty} — ${esc(xs.reason)}</div>`:''}`;
   $('#start').disabled = false; if (!call && !replaying) $('#profileBox').open = true;
-  $('#callTitle').textContent = 'Calling ' + p.Retailer_Name + ' · ' + p.Owner_Name + ', ' + p.City;
+  $('#callTitle').textContent = 'Calling ' + p.Retailer_Name + ', ' + p.City;
 }
 
 // ---------------------------------------------------------------- call lifecycle
@@ -559,6 +559,7 @@ function explain(ev){
   if (!ok && e === 'ORDER_ALREADY_CONFIRMED') return ['block', '🔒', 'Blocked: the order is already confirmed'];
   switch (ev.tool){
     case 'verify_identity':
+      if (!ok) return ['block', '🔒', `Blocked: the speaker said “${r.heard || 'not the owner'}”, so nothing is revealed`];
       return a.status === 'confirmed' ? ['ok', '🔐', 'Owner verified, account unlocked']
            : a.status === 'wrong_person' ? ['block', '🔒', 'Not the owner: account and order details stay private']
            : ['info', '🔐', 'Identity unclear, asking again'];

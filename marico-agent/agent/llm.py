@@ -15,6 +15,7 @@ import re
 import time
 
 from .config import load_env
+from .store import REF_DATE
 from .session import TOOLS, CallSession
 
 load_env()
@@ -24,7 +25,7 @@ SYSTEM_RULES = """You are Asha, an outbound telesales rep calling General Trade 
 SPEAKING
 - 1-2 short sentences per turn (under ~30 words), one question at a time, then stop.
 - Plain spoken words only: no markdown, lists, emojis or brackets. Money as "₹1,234", quantities as digits.
-- Warm and respectful like a local sales rep, not an IVR. Address the retailer only by the salutation given (e.g. "Sharma ji"); do not spell out their full name.
+- Warm and respectful like a local sales rep, not an IVR. Address the retailer only by the salutation given (e.g. "Gupta ji"); if none is given, address them politely without a name ("ji", "aap"). Never invent a name.
 - Always write the company, brand and product names in English letters, exactly as the catalogue spells them: Marico, "Parachute Coconut Oil 500 ml", "Saffola Gold Edible Oil 1 L". Never translate or transliterate a product name. Never write half a word in one script and half in another.
 - You are a woman: in Hindi use feminine first-person forms ("मैं बोल रही हूँ", "कर सकती हूँ").
 - Speak only your own lines. Never write the retailer's reply or assume their answer.
@@ -32,7 +33,7 @@ SPEAKING
 
 FLOW
 1. Opening (you speak first): greet, say you are calling from Marico about their order, confirm you are speaking with the named owner of the named shop and ask for two minutes. Reveal nothing else.
-2. When they confirm, call verify_identity(confirmed) then get_account_context. If it is someone else: verify_identity(wrong_person), apologise, reveal NO account or order details, end politely.
+2. Only when the person clearly says they are the owner, call verify_identity(confirmed) then get_account_context. A son, daughter, spouse, relative or staff member "minding the shop" is NOT the owner: call verify_identity(wrong_person), apologise, reveal NO account or order details (not even what was ordered last time), ask when the owner can be reached, end politely.
 3. Personalise: lead with 1-2 due items, citing last time's quantity exactly as last_qty (suggested_qty is only your proposal, never call it last time's), and ASK how many they want this time. If asked how much, propose suggested_qty. Never invent quantities, prices or stock.
 4. Add to the order ONLY a quantity the retailer said, or one you proposed and they clearly accepted. The retailer's quantity is final: never ask them to raise it or to add "one more". Then call set_order_line at once with the number and the unit exactly as they said it (bottle, dozen, box, litre...). If a tool returns an error, follow its instruction. Never tell the retailer an item was added, changed or confirmed unless the tool returned ok.
 5. Ask, never guess: unclear pack ("Parachute small bottle") -> search_products and ask which size; vague quantity ("a few more than last time") -> ask the exact number; unclear or low-confidence speech -> ask them to repeat. "Same as last time" = last_order_qty.
@@ -54,9 +55,12 @@ SITUATIONS
 
 def system_text(session: CallSession) -> str:
     c = session.public_greeting_context()
-    return (SYSTEM_RULES + f"\n\nTHIS CALL\nRetailer: {c['retailer_name']}, owner {c['owner_name']} (address as "
-            f"\"{c['salutation']}\"), {c['city']}. Preferred language: {c['preferred_language']}. Distributor: "
-            f"{session.distributor_id}. Today is 2026-11-26. Account details stay locked until identity is confirmed.")
+    who = (f"owner {c['owner_name']}, " if c["owner_name"] else "owner's name not on record, ") + (
+        f"address as \"{c['salutation']}\"" if c["salutation"]
+        else f"ask for the owner of {c['retailer_name']} and address them without a name")
+    return (SYSTEM_RULES + f"\n\nTHIS CALL\nRetailer: {c['retailer_name']} ({who}), {c['city']}. "
+            f"Preferred language: {c['preferred_language']}. Distributor: "
+            f"{session.distributor_id}. Today is {REF_DATE.isoformat()}. Account details stay locked until identity is confirmed.")
 
 
 OPENING = "[Call connected. The retailer has answered the phone. Speak first.]"
@@ -104,6 +108,28 @@ CUES = [
 ]
 
 
+# Vague quantities ("a bit more than last time"): the agent may suggest a number but must not write one down.
+VAGUE_QTY = (r"thoda (zyada|jyada|kam|aur)|thodi? (zyada|jyada|kam)|kuch (zyada|jyada|kam)|zyada hi|"
+             r"a (bit|little) (more|less)|a few more|some more|whatever you think|aap (hi )?(dekh|bata) lo|"
+             r"थोड़ा (ज़्यादा|ज्यादा|कम)|कुछ (ज़्यादा|ज्यादा)")
+VAGUE_HINT = ("The retailer gave a vague quantity. Ask for the exact number of pieces (you may suggest one), and do "
+              "NOT call set_order_line for that item until they say a number.")
+
+
+# Someone other than the owner answered (son, wife, staff ...). Code blocks verify_identity('confirmed') on that turn.
+NOT_OWNER = (r"\b(beta|beti|bhai|bhaiya|bhatija|wife|biwi|patni|son|daughter|brother|nephew|staff|naukar|helper)\s+(hoon|hun|hu|hai|hain)\b|"
+             r"\b(main|mai|mein|i am|i'?m)\s+(unka|unki|uska|uski|inka|inki|his|her|the owner'?s|\w+ (ka|ke|ki))\s+"
+             r"(beta|beti|bhai|bhaiya|wife|biwi|patni|son|daughter|brother|nephew|staff|naukar|helper)|"
+             r"(malik|maalik|owner|seth)\s*(ji)?\s+nahi\b|not the owner|(dukaan|dukan|shop)\s+(sambhal|dekh)\s*(raha|rahi)|"
+             r"(papa|pitaji|bauji|malik|maalik|owner|seth)\s*(ji)?\s+(abhi\s+)?(dukaan|dukan|shop)\s+(pe|par)\s+nahi|"
+             r"i (just )?work (here|at the shop)|kaam karta hoon|kaam karti hoon")
+
+
+def not_owner_words(text: str) -> str | None:
+    m = re.search(NOT_OWNER, text.lower())
+    return m.group(0) if m else None
+
+
 def cue_hints(text: str) -> list[tuple[tuple[str, ...], str]]:
     t = text.lower()
     hits = [(tools, hint) for pat, tools, hint in CUES if re.search(pat, t)]
@@ -123,7 +149,8 @@ _BRANDS = [
     (r"सेट\s?वेट|செட் வெட்|సెట్ వెట్", "Set Wet"),
 ]
 _FEM = [(r"(बोल|कर|सुन|देख|भेज|पूछ|बता|ले|दे)\s?रहा\s?(हूँ|हूं)", r"\1 रही \2"),
-        (r"(सक|कर|भेज|बोल|ले|दे|पूछ|बता)ता\s?(हूँ|हूं)", r"\1ती \2")]
+        (r"(सक|कर|भेज|बोल|ले|दे|पूछ|बता)ता\s?(हूँ|हूं)", r"\1ती \2"),
+        (r"धन्वाद|धन्यबाद", "धन्यवाद")]   # common misspellings of "thank you" seen in calls
 
 
 def _CALL_SCRIPT(c: str) -> bool:
@@ -173,6 +200,12 @@ class BaseAgent:
         hints = cue_hints(retailer_text)
         for _, h in hints:
             msg += f"\n[Check: {h}]"
+        if re.search(VAGUE_QTY, retailer_text.lower()):
+            msg += f"\n[Check: {VAGUE_HINT}]"
+        self.session.not_owner_said = not_owner_words(retailer_text) if self.session.identity != "confirmed" else None
+        if self.session.not_owner_said:
+            msg += ("\n[Check: the speaker says they are not the owner. Call verify_identity('wrong_person') and reveal "
+                    "no account or order details.]")
         n = len(self.session.events)
         text = self._turn(msg)
         if self.session.order_status == "confirmed" and not self.session.ended:
@@ -341,15 +374,19 @@ class CompatAgent(BaseAgent):
 
     def _wire_messages(self) -> list[dict]:
         """Gemini thought signatures only go back to the model that wrote them; every other model
-        (Groq, or another Gemini model after a quota switch) gets plain OpenAI-format messages."""
+        (Groq, or another Gemini model after a quota switch) gets plain OpenAI-format messages.
+        Gemini 3 rejects tool calls without a signature, so calls written by another model carry the
+        placeholder Google documents for conversations moved between models."""
         msgs = [{"role": "system", "content": self.system}]
         here = f"{self.provider}/{self.model}"
         for m in self.messages:
             by = m.get("_by", here)
             m = {k: v for k, v in m.items() if k != "_by"}
             if m["role"] == "assistant" and (self.provider != "gemini" or by != here):
+                sig = ({"extra_content": {"google": {"thought_signature": "skip_thought_signature_validator"}}}
+                       if self.provider == "gemini" else {})
                 m = {"role": "assistant", "content": m.get("content") or "",
-                     **({"tool_calls": [{"id": tc["id"], "type": "function",
+                     **({"tool_calls": [{"id": tc["id"], "type": "function", **sig,
                                          "function": {"name": tc["function"]["name"], "arguments": tc["function"]["arguments"]}}
                                         for tc in m["tool_calls"]]} if m.get("tool_calls") else {})}
             msgs.append(m)
@@ -382,6 +419,10 @@ class CompatAgent(BaseAgent):
             except (self._openai.InternalServerError, self._openai.APIConnectionError) as e:
                 # "model overloaded" (503) or a timeout: same treatment, a shorter rest for that model
                 _COOLDOWN[f"{prov}/{model}"] = time.time() + 30
+                last = e
+            except self._openai.NotFoundError as e:
+                # the provider retired this model for this key ("no longer available"): skip it for a day
+                _COOLDOWN[f"{prov}/{model}"] = time.time() + 86400
                 last = e
         else:
             raise last or RuntimeError("no model available")

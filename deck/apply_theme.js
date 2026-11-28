@@ -82,7 +82,12 @@ async function applyTheme(deckPath, theme, outPath = deckPath) {
 	// here for that reason, not to save space. (zip.remove() would take the folder's files too.)
 	for (const name of Object.keys(zip.files)) if (zip.files[name].dir) delete zip.files[name];
 
-	fs.writeFileSync(outPath, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+	const buf = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+	// Windows can hold a just-written file briefly (antivirus scan): retry for a few seconds.
+	for (let i = 0; ; i++) {
+		try { fs.writeFileSync(outPath, buf); break; }
+		catch (e) { if (i >= 20) throw e; await new Promise(r => setTimeout(r, 500)); }
+	}
 }
 
 module.exports = { applyTheme };

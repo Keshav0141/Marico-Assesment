@@ -22,7 +22,7 @@ def client(tmp_path, monkeypatch):
     for k, v in {"GEMINI_API_KEY": "x", "GEMINI_MODEL": "m", "LLM_PROVIDER": "gemini", "LLM_BACKUP_PROVIDER": ""}.items():
         monkeypatch.setenv(k, v)
     monkeypatch.delenv("MARICO_FAKE_LLM", raising=False)
-    script = [NS(content="Namaste Sharma ji!", tool_calls=None),
+    script = [NS(content="Namaste ji!", tool_calls=None),
               NS(content=None, tool_calls=[_tc(1, "verify_identity", {"status": "confirmed"})]),
               NS(content="Ji, kitna bhejun?", tool_calls=None)]
     seen = []

@@ -42,24 +42,24 @@ SHOWCASE = [
     {"id": "stock-and-english", "retailer": "R039",
      "title": "Asks for more than the distributor has, then switches to English",
      "shows": ["Caps the order at live stock", "Switches language mid-call", "Final read-back in English"],
-     "brief": "Reply in Hindi: confirm you are the owner and ask for 40 bottles of Parachute 100 ml. If told less is "
+     "brief": "Reply in Hindi: confirm you are the owner and ask for 40 bottles of Parachute 200 ml. If told less is "
               "available, agree to take whatever is available. From your next reply onwards speak ONLY English. "
-              "If the agent asks about any other product, say clearly: 'No, nothing else today, only the 100 ml.' "
+              "If the agent asks about any other product, say clearly: 'No, nothing else today, only the 200 ml.' "
               "Confirm the read-back.",
      "want": lambda st: st["order"]["status"] == "confirmed" and st["language"] == "English" and len(st["order"]["lines"]) == 1},
-    {"id": "sharma-reorder", "retailer": "R039",
-     "title": "Sharma ji reorders, and takes the cross-sell",
+    {"id": "regular-reorder", "retailer": "R039",
+     "title": "A regular reorder, and the cross-sell",
      "shows": ["Verifies the owner", "Recommends from purchase history", "One relevant cross-sell", "Reads back, then confirms"],
-     "brief": "Confirm you are the owner and that you have two minutes. For each of your regular items the agent asks "
-              "about, take the same quantity as last time (say the number). When the agent suggests one new product, "
-              "accept it with the quantity they suggest. Say yes when the order is read back. Stay on the call until "
-              "the agent has confirmed the order.",
+     "brief": "Confirm you are the owner and that you have two minutes. For the first two items the agent asks about, "
+              "take the same quantity as last time (say the number). Then say 'bas, itna hi' (that's all). When the agent "
+              "suggests one more product, accept it with the quantity they suggest. Say yes when the order is read back. "
+              "Stay on the call until the agent has confirmed the order.",
      "want": lambda st: st["order"]["status"] == "confirmed" and len(st["order"]["lines"]) >= 2},
     {"id": "complaint-callback", "retailer": "R039",
      "title": "An unhappy retailer: complaint, then call me later",
      "shows": ["Logs a complaint ticket", "Offers to take an order once, no pressure", "Books a callback time"],
      "brief": "Confirm you are the owner. Complain that the last order came with 8 bottles of Parachute 500 ml "
-              "instead of 12. After the agent responds, say you are busy now and ask them to call after 5 PM. Do not order.",
+              "instead of 16. After the agent responds, say you are busy now and ask them to call after 5 PM. Do not order.",
      "want": lambda st: any(r["type"] == "complaints" for r in st["records"]) and any(r["type"] == "callbacks" for r in st["records"])},
 ]
 
@@ -72,7 +72,7 @@ def record(spec: dict, client: TestClient, sim: lab.Simulator) -> dict:
     frames = [{"agent": first["agent_text"], "state": first["state"], "events": first["events"]}]
     transcript = [{"speaker": "agent", "text": first["agent_text"]}]
     ret = load_store().retailer(spec["retailer"])
-    system = lab.SIM_SYSTEM.format(owner=ret["Owner_Name"], shop=ret["Retailer_Name"], city=ret["City"], brief=spec["brief"])
+    system = lab.SIM_SYSTEM.format(owner=ret["Owner_Name"] or "the owner", shop=ret["Retailer_Name"], city=ret["City"], brief=spec["brief"])
     for _ in range(lab.MAX_TURNS):
         line = sim.say(system, lab.sim_messages(transcript))
         if "[HANGUP]" in line:

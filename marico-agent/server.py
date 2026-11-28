@@ -228,7 +228,7 @@ def lab_retailer(body: LabTurn):
     try:
         _SIM = _SIM or lab.Simulator()
         r = load_store().retailer(sc.retailer)
-        system = lab.SIM_SYSTEM.format(owner=r["Owner_Name"], shop=r["Retailer_Name"], city=r["City"], brief=sc.brief)
+        system = lab.SIM_SYSTEM.format(owner=r["Owner_Name"] or "the owner", shop=r["Retailer_Name"], city=r["City"], brief=sc.brief)
         text = _SIM.say(system, lab.sim_messages(body.transcript))
     except Exception as e:
         raise llm_error(e)

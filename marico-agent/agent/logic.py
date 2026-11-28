@@ -104,11 +104,11 @@ def alternatives(store: Store, sku: str, dist: str, k: int = 2) -> list[dict]:
 
 
 # ------------------------------------------------------------------------ when to cross-sell
-CROSS_SELL_TARGETS = {
-    "Saffola Oats cross-sell": ["P010", "P009", "P011", "P012"],
-    "Livon / Set Wet personal care cross-sell": ["P015", "P018", "P017", "P020", "P016"],
-    "Parachute 200 ml to 500 ml trade-up": ["P003"],
-    "Saffola Gold replenishment": ["P006", "P007"],
+CROSS_SELL_TARGETS = {   # SKU codes as in the official Product_Master
+    "Saffola Oats cross-sell": ["P009", "P011", "P010"],                       # Oats 500 g, Masala Oats 40 g, Oats 1 kg
+    "Livon / Set Wet personal care cross-sell": ["P012", "P014", "P013", "P015"],  # Livon Serum, Set Wet Gel / Deo
+    "Parachute 200 ml to 500 ml trade-up": ["P001"],                           # Parachute 500 ml
+    "Saffola Gold replenishment": ["P006", "P007"],                            # Saffola Gold 1 L, 5 L
 }
 
 

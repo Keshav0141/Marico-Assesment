@@ -30,9 +30,9 @@ Submission for the Marico × IIT Madras case study. **Asha** is an AI sales rep 
    python server.py
    ```
 5. Open http://localhost:8000 in Chrome or Edge.
-6. Pick **R039, Sharma General Store,** and press **📞 Call**. Or press **✨ Guide** and choose an option.
+6. Pick **R039, Anand Stores (Patna),** and press **📞 Call**. Or press **✨ Guide** and choose an option.
 
-To check the business rules without any key, run `python -m pytest -q tests` (18 tests).
+To check the business rules without any key, run `python -m pytest -q tests` (27 tests).
 
 ## What the website shows
 
@@ -56,4 +56,4 @@ To check the business rules without any key, run `python -m pytest -q tests` (18
 
 ## Data note
 
-The case workbook we received contained only 3 of the 7 sheets described in the brief. [`marico-agent/data/build_data.py`](marico-agent/data/build_data.py) generates the 4 missing sheets as stand-ins, labelled as such and consistent with the supplied data. All data is synthetic.
+The agent runs on Marico's synthetic case workbook as supplied, all 7 sheets ([`marico-agent/data/Marico_Synthetic_Data_Final.xlsx`](marico-agent/data/Marico_Synthetic_Data_Final.xlsx)). The data has no owner names, so the agent asks for the owner of the shop rather than inventing a name. Assumptions and data issues we found are listed in section 0 of [SOLUTION.md](marico-agent/docs/SOLUTION.md). All data is synthetic.

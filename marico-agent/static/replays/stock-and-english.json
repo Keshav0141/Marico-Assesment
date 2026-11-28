@@ -7,15 +7,15 @@
   "Final read-back in English"
  ],
  "retailer_id": "R039",
- "recorded": "2026-11-27",
+ "recorded": "2026-11-28",
  "model": "gemini · auto",
  "frames": [
   {
-   "agent": "नमस्ते शर्मा जी, मैं Marico से बोल रही हूँ। क्या अभी आप से दो मिनट बात हो सकती है?",
+   "agent": "नमस्ते, मैं Marico से बात कर रही हूँ। क्या मैं Anand Stores के मालिक से बात कर सकती हूँ?",
    "state": {
-    "call_id": "CALL-E62912AB",
+    "call_id": "CALL-0FB8084E",
     "retailer_id": "R039",
-    "distributor_id": "D003",
+    "distributor_id": "D004",
     "identity": "unverified",
     "language": "Hindi",
     "lang_code": "hi-IN",
@@ -35,12 +35,12 @@
    "agent_audio": "/static/replays/stock-and-english/00-agent.wav"
   },
   {
-   "retailer": "Haan, main Ramesh Sharma, Sharma General Store ka malik hoon. Mujhe 40 bottles Parachute 100 ml chahiye.",
-   "agent": "शर्मा जी, आपके लिए Parachute Coconut Oil 100 ml की 40 बोतलें चाहिए थीं, पर अभी हमारे पास केवल 11 बोतलें स्टॉक में हैं। क्या आप ये 11 बोतलें जोड़ दें?",
+   "retailer": "Haan, main Anand Stores ka malik hoon, mujhe Parachute 200 ml ki 40 bottles chahiye.",
+   "agent": "जी, नमस्कार। मैं आपकी बात समझ गई। Parachute Coconut Oil 200 ml अभी स्टॉक में 19 पीस उपलब्ध हैं, तो मैं 19 पीस ही डाल सकती हूँ। क्या मैं 19 पीस Parachute Coconut Oil 200 ml ऑर्डर में डाल दूँ?",
    "state": {
-    "call_id": "CALL-E62912AB",
+    "call_id": "CALL-0FB8084E",
     "retailer_id": "R039",
-    "distributor_id": "D003",
+    "distributor_id": "D004",
     "identity": "confirmed",
     "language": "Hindi",
     "lang_code": "hi-IN",
@@ -74,157 +74,127 @@
      "result": {
       "ok": true,
       "retailer": {
-       "name": "Sharma General Store",
-       "salutation": "Sharma ji",
+       "name": "Anand Stores",
+       "salutation": "",
        "outlet_type": "Kirana",
        "preferred_brands": "Set Wet, Saffola, Parachute, Livon",
        "order_cycle_days": 11
       },
       "lead_with_skus": [
-       "P003",
-       "P006",
-       "P007",
-       "P016",
-       "P015"
+       "P010",
+       "P020",
+       "P015",
+       "P001",
+       "P009"
       ],
       "history": [
        {
-        "sku": "P003",
-        "product": "Parachute Coconut Oil 500 ml",
-        "unit": "Bottle",
-        "rate_inr": 193,
-        "last_qty": 12,
+        "sku": "P010",
+        "product": "Saffola Oats 1 kg",
+        "unit": "piece",
+        "rate_inr": 280,
+        "last_qty": 14,
         "suggested_qty": 11,
-        "stock": 85,
+        "stock": 129,
         "due": true
        },
        {
-        "sku": "P006",
-        "product": "Saffola Gold Edible Oil 1 L",
-        "unit": "Pouch",
-        "rate_inr": 172,
-        "last_qty": 10,
-        "suggested_qty": 11,
-        "stock": 167,
-        "due": true
-       },
-       {
-        "sku": "P007",
-        "product": "Saffola Gold Edible Oil 5 L",
-        "unit": "Jar",
-        "rate_inr": 861,
-        "last_qty": 1,
-        "suggested_qty": 1,
-        "stock": 15,
-        "due": true
-       },
-       {
-        "sku": "P016",
-        "product": "Livon Hair Serum 100 ml",
-        "unit": "Bottle",
-        "rate_inr": 279,
-        "last_qty": 3,
-        "suggested_qty": 3,
-        "stock": 64,
+        "sku": "P020",
+        "product": "Saffola Peanut Butter 340 g",
+        "unit": "piece",
+        "rate_inr": 200,
+        "last_qty": 17,
+        "suggested_qty": 14,
+        "stock": 96,
         "due": true
        },
        {
         "sku": "P015",
-        "product": "Livon Hair Serum 50 ml",
-        "unit": "Bottle",
-        "rate_inr": 163,
-        "last_qty": 5,
-        "suggested_qty": 5,
-        "stock": 26,
+        "product": "Set Wet Deodorant 150 ml",
+        "unit": "piece",
+        "rate_inr": 176,
+        "last_qty": 17,
+        "suggested_qty": 14,
+        "stock": 109,
         "due": true
        },
        {
-        "sku": "P010",
-        "product": "Saffola Oats 400 g",
-        "unit": "Pack",
-        "rate_inr": 81,
-        "last_qty": 10,
-        "suggested_qty": 10,
-        "stock": 43,
+        "sku": "P001",
+        "product": "Parachute Coconut Oil 500 ml",
+        "unit": "piece",
+        "rate_inr": 176,
+        "last_qty": 16,
+        "suggested_qty": 13,
+        "stock": 110,
         "due": true
        },
        {
         "sku": "P009",
-        "product": "Saffola Masala Oats Classic 38 g",
-        "unit": "Sachet",
-        "rate_inr": 12,
-        "last_qty": 63,
-        "suggested_qty": 62,
-        "stock": 171,
+        "product": "Saffola Oats 500 g",
+        "unit": "piece",
+        "rate_inr": 152,
+        "last_qty": 15,
+        "suggested_qty": 12,
+        "stock": 130,
         "due": true
        },
        {
-        "sku": "P011",
-        "product": "Saffola Oats 1 kg",
-        "unit": "Pack",
-        "rate_inr": 176,
-        "last_qty": 4,
-        "suggested_qty": 4,
-        "stock": 49,
+        "sku": "P004",
+        "product": "Parachute Advansed Jasmine 200 ml",
+        "unit": "piece",
+        "rate_inr": 96,
+        "last_qty": 17,
+        "suggested_qty": 14,
+        "stock": 177,
+        "due": true
+       },
+       {
+        "sku": "P005",
+        "product": "Parachute Advansed Aloe Vera 200 ml",
+        "unit": "piece",
+        "rate_inr": 100,
+        "last_qty": 9,
+        "suggested_qty": 7,
+        "stock": 51,
+        "due": true
+       },
+       {
+        "sku": "P017",
+        "product": "Nihar Naturals Coconut Oil 200 ml",
+        "unit": "piece",
+        "rate_inr": 76,
+        "last_qty": 17,
+        "suggested_qty": 9,
+        "stock": 9,
         "due": true
        },
        {
         "sku": "P002",
         "product": "Parachute Coconut Oil 200 ml",
-        "unit": "Bottle",
-        "rate_inr": 82,
-        "last_qty": 8,
-        "suggested_qty": 8,
-        "stock": 134,
-        "due": true
-       },
-       {
-        "sku": "P012",
-        "product": "Saffola Masala Oats Classic 500 g",
-        "unit": "Pack",
-        "rate_inr": 163,
-        "last_qty": 4,
-        "suggested_qty": 4,
-        "stock": 23,
-        "due": true
-       },
-       {
-        "sku": "P017",
-        "product": "Set Wet Hair Gel 100 ml",
-        "unit": "Tube",
-        "rate_inr": 102,
+        "unit": "piece",
+        "rate_inr": 84,
         "last_qty": 8,
         "suggested_qty": 6,
-        "stock": 40,
+        "stock": 19,
         "due": true
        },
        {
-        "sku": "P001",
-        "product": "Parachute Coconut Oil 100 ml",
-        "unit": "Bottle",
-        "rate_inr": 43,
-        "last_qty": 20,
-        "suggested_qty": 11,
-        "stock": 11,
-        "due": true
-       },
-       {
-        "sku": "P019",
-        "product": "Parachute Coconut Oil 50 ml",
-        "unit": "Bottle",
-        "rate_inr": 20,
-        "last_qty": 30,
-        "suggested_qty": 14,
-        "stock": 14,
+        "sku": "P016",
+        "product": "Parachute Hair Cream 100 g",
+        "unit": "piece",
+        "rate_inr": 76,
+        "last_qty": 8,
+        "suggested_qty": 6,
+        "stock": 56,
         "due": true
        }
       ],
       "cross_sell": {
        "sku": "P006",
-       "product": "Saffola Gold Edible Oil 1 L",
-       "suggested_qty": 11,
-       "rate_inr": 172,
-       "reason": "Last bought 12 days ago (usual cycle 11 days) - likely running low"
+       "product": "Saffola Gold 1 litre",
+       "suggested_qty": 5,
+       "rate_inr": 168,
+       "reason": "Tagged for Saffola Gold replenishment; no Saffola Gold purchase on record"
       }
      },
      "turn": 1
@@ -232,25 +202,49 @@
     {
      "tool": "search_products",
      "args": {
-      "query": "Parachute Coconut Oil 100 ml"
+      "query": "Parachute Coconut Oil 200 ml"
      },
      "result": {
       "ok": true,
       "matches": [
        {
-        "sku_id": "P001",
+        "sku_id": "P002",
         "brand": "Parachute",
         "name": "Parachute Coconut Oil",
-        "pack_size": "100 ml",
-        "selling_unit": "Bottle",
-        "billing_price_inr": 43,
-        "mrp_inr": 52,
-        "category": "Hair Oil - Coconut",
-        "available_units": 11,
-        "stock_status": "Low stock"
+        "pack_size": "200 ml",
+        "selling_unit": "piece",
+        "billing_price_inr": 84,
+        "mrp_inr": 105,
+        "category": "Coconut oil",
+        "available_units": 19,
+        "stock_status": "Available"
+       },
+       {
+        "sku_id": "P004",
+        "brand": "Parachute",
+        "name": "Parachute Advansed Jasmine",
+        "pack_size": "200 ml",
+        "selling_unit": "piece",
+        "billing_price_inr": 96,
+        "mrp_inr": 120,
+        "category": "Coconut oil",
+        "available_units": 177,
+        "stock_status": "Available"
+       },
+       {
+        "sku_id": "P005",
+        "brand": "Parachute",
+        "name": "Parachute Advansed Aloe Vera",
+        "pack_size": "200 ml",
+        "selling_unit": "piece",
+        "billing_price_inr": 100,
+        "mrp_inr": 125,
+        "category": "Coconut oil",
+        "available_units": 51,
+        "stock_status": "Available"
        }
       ],
-      "note": ""
+      "note": "If more than one pack size matches what the retailer said, ask which one before adding."
      },
      "turn": 1
     }
@@ -259,28 +253,85 @@
    "agent_audio": "/static/replays/stock-and-english/01-agent.wav"
   },
   {
-   "retailer": "Okay, I’ll take the 11 bottles of Parachute 100 ml. I confirm the read‑back.",
-   "agent": "Sharma ji, I have 11 bottles of Parachute Coconut Oil 100 ml, total is 473 rupees. Shall I confirm this order?",
+   "retailer": "Theek hai, 19 le lo. Aur kuch nahi.",
+   "agent": "जी, मैंने 19 पीस Parachute Coconut Oil 200 ml ऑर्डर में जोड़ लिए हैं। क्या मैं Saffola Gold 1 litre के 5 पैक भी डाल दूँ, क्योंकि आपने काफी समय से यह नहीं लिया है?",
    "state": {
-    "call_id": "CALL-E62912AB",
+    "call_id": "CALL-0FB8084E",
     "retailer_id": "R039",
-    "distributor_id": "D003",
+    "distributor_id": "D004",
+    "identity": "confirmed",
+    "language": "Hindi",
+    "lang_code": "hi-IN",
+    "order": {
+     "lines": [
+      {
+       "sku_id": "P002",
+       "product": "Parachute Coconut Oil 200 ml",
+       "quantity": 19,
+       "selling_unit": "piece",
+       "unit_price_inr": 84,
+       "line_value_inr": 1596
+      }
+     ],
+     "total_units": 19,
+     "order_value_inr": 1596,
+     "status": "open",
+     "read_back_current": false
+    },
+    "order_record": null,
+    "records": [],
+    "outcome": null,
+    "ended": false
+   },
+   "events": [
+    {
+     "tool": "set_order_line",
+     "args": {
+      "sku_id": "P002",
+      "spoken_unit": "piece",
+      "quantity": 19
+     },
+     "result": {
+      "ok": true,
+      "action": "added",
+      "line": {
+       "sku_id": "P002",
+       "product": "Parachute Coconut Oil 200 ml",
+       "quantity": 19,
+       "previous_quantity": null
+      },
+      "order_value_inr": 1596,
+      "instruction": "Recorded exactly as the retailer said; do not try to change this quantity."
+     },
+     "turn": 2
+    }
+   ],
+   "retailer_audio": "/static/replays/stock-and-english/02-retailer.wav",
+   "agent_audio": "/static/replays/stock-and-english/02-agent.wav"
+  },
+  {
+   "retailer": "No, nothing else today, only the 200 ml. Confirmed.",
+   "agent": "Understood. I have 19 pieces of Parachute Coconut Oil 200 ml in your order, with a total value of ₹1,596. Is this correct?",
+   "state": {
+    "call_id": "CALL-0FB8084E",
+    "retailer_id": "R039",
+    "distributor_id": "D004",
     "identity": "confirmed",
     "language": "English",
     "lang_code": "en-IN",
     "order": {
      "lines": [
       {
-       "sku_id": "P001",
-       "product": "Parachute Coconut Oil 100 ml",
-       "quantity": 11,
-       "selling_unit": "Bottle",
-       "unit_price_inr": 43,
-       "line_value_inr": 473
+       "sku_id": "P002",
+       "product": "Parachute Coconut Oil 200 ml",
+       "quantity": 19,
+       "selling_unit": "piece",
+       "unit_price_inr": 84,
+       "line_value_inr": 1596
       }
      ],
-     "total_units": 11,
-     "order_value_inr": 473,
+     "total_units": 19,
+     "order_value_inr": 1596,
      "status": "open",
      "read_back_current": true
     },
@@ -291,40 +342,6 @@
    },
    "events": [
     {
-     "tool": "switch_language",
-     "args": {
-      "language": "English"
-     },
-     "result": {
-      "ok": true,
-      "language": "English",
-      "lang_code": "en-IN"
-     },
-     "turn": 2
-    },
-    {
-     "tool": "set_order_line",
-     "args": {
-      "quantity": 11,
-      "sku_id": "P001",
-      "spoken_unit": "bottle"
-     },
-     "result": {
-      "ok": true,
-      "action": "added",
-      "line": {
-       "sku_id": "P001",
-       "product": "Parachute Coconut Oil 100 ml",
-       "quantity": 11,
-       "previous_quantity": null
-      },
-      "order_value_inr": 473,
-      "instruction": "Recorded exactly as the retailer said; do not try to change this quantity.",
-      "stock_note": "Low stock at distributor (11 left)"
-     },
-     "turn": 2
-    },
-    {
      "tool": "note_cross_sell",
      "args": {
       "accepted": false,
@@ -334,7 +351,19 @@
       "ok": true,
       "instruction": "Do not offer another cross-sell on this call."
      },
-     "turn": 2
+     "turn": 3
+    },
+    {
+     "tool": "switch_language",
+     "args": {
+      "language": "English"
+     },
+     "result": {
+      "ok": true,
+      "language": "English",
+      "lang_code": "en-IN"
+     },
+     "turn": 3
     },
     {
      "tool": "read_back_order",
@@ -344,80 +373,80 @@
       "order": {
        "lines": [
         {
-         "sku_id": "P001",
-         "product": "Parachute Coconut Oil 100 ml",
-         "quantity": 11,
-         "selling_unit": "Bottle",
-         "unit_price_inr": 43,
-         "line_value_inr": 473
+         "sku_id": "P002",
+         "product": "Parachute Coconut Oil 200 ml",
+         "quantity": 19,
+         "selling_unit": "piece",
+         "unit_price_inr": 84,
+         "line_value_inr": 1596
         }
        ],
-       "total_units": 11,
-       "order_value_inr": 473,
+       "total_units": 19,
+       "order_value_inr": 1596,
        "status": "open",
        "read_back_current": true
       },
       "instruction": "Read every line (product, pack size, quantity) and the total value to the retailer, then ask for an explicit yes before calling confirm_order."
      },
-     "turn": 2
+     "turn": 3
     }
    ],
-   "retailer_audio": "/static/replays/stock-and-english/02-retailer.wav",
-   "agent_audio": "/static/replays/stock-and-english/02-agent.wav"
+   "retailer_audio": "/static/replays/stock-and-english/03-retailer.wav",
+   "agent_audio": "/static/replays/stock-and-english/03-agent.wav"
   },
   {
-   "retailer": "Yes, please confirm the order for 11 bottles at 473 rupees.",
-   "agent": "Thank you, Sharma ji. Your order has been placed successfully. Have a great day!",
+   "retailer": "Yes, that's correct.",
+   "agent": "Thank you for your order. It has been placed successfully. Have a great day!",
    "state": {
-    "call_id": "CALL-E62912AB",
+    "call_id": "CALL-0FB8084E",
     "retailer_id": "R039",
-    "distributor_id": "D003",
+    "distributor_id": "D004",
     "identity": "confirmed",
     "language": "English",
     "lang_code": "en-IN",
     "order": {
      "lines": [
       {
-       "sku_id": "P001",
-       "product": "Parachute Coconut Oil 100 ml",
-       "quantity": 11,
-       "selling_unit": "Bottle",
-       "unit_price_inr": 43,
-       "line_value_inr": 473
+       "sku_id": "P002",
+       "product": "Parachute Coconut Oil 200 ml",
+       "quantity": 19,
+       "selling_unit": "piece",
+       "unit_price_inr": 84,
+       "line_value_inr": 1596
       }
      ],
-     "total_units": 11,
-     "order_value_inr": 473,
+     "total_units": 19,
+     "order_value_inr": 1596,
      "status": "confirmed",
      "read_back_current": true
     },
     "order_record": {
-     "recorded_at": "2026-11-27T17:03:58",
-     "order_id": "SO-FC3DAA84A6",
-     "call_id": "CALL-E62912AB",
+     "recorded_at": "2026-11-28T23:04:06",
+     "order_id": "SO-19468462FC",
+     "call_id": "CALL-0FB8084E",
      "retailer_id": "R039",
-     "retailer_name": "Sharma General Store",
-     "distributor_id": "D003",
-     "order_date": "2026-11-26",
+     "retailer_name": "Anand Stores",
+     "distributor_id": "D004",
+     "order_date": "2026-11-20",
      "channel": "AI_TELECALL",
      "language": "English",
      "lines": [
       {
        "line_no": 1,
-       "sku_id": "P001",
-       "product": "Parachute Coconut Oil 100 ml",
-       "quantity": 11,
-       "selling_unit": "Bottle",
-       "unit_price_inr": 43,
-       "line_value_inr": 473
+       "sku_id": "P002",
+       "product": "Parachute Coconut Oil 200 ml",
+       "quantity": 19,
+       "selling_unit": "piece",
+       "unit_price_inr": 84,
+       "line_value_inr": 1596
       }
      ],
-     "total_units": 11,
-     "order_value_inr": 473,
+     "total_units": 19,
+     "order_value_inr": 1596,
      "pricing_basis": "Distributor_Billing_Price_INR",
      "currency": "INR",
      "confirmation_status": "CONFIRMED_BY_RETAILER",
-     "retailer_confirmation_quote": "Yes, please confirm the order for 11 bottles at 473 rupees.",
+     "retailer_confirmation_quote": "Yes, that's correct.",
      "stock_snapshot_date": "2026-11-20"
     },
     "records": [],
@@ -428,83 +457,83 @@
     {
      "tool": "confirm_order",
      "args": {
-      "retailer_confirmation_quote": "Yes, please confirm the order for 11 bottles at 473 rupees."
+      "retailer_confirmation_quote": "Yes, that's correct."
      },
      "result": {
       "ok": true,
-      "order_id": "SO-FC3DAA84A6",
-      "order_value_inr": 473,
+      "order_id": "SO-19468462FC",
+      "order_value_inr": 1596,
       "instruction": "Thank them in one short sentence and call end_call(outcome='order_placed')."
      },
-     "turn": 3
+     "turn": 4
     },
     {
      "tool": "end_call",
      "args": {
-      "summary": "Order placed for 11 bottles of Parachute Coconut Oil 100 ml for 473 rupees.",
-      "outcome": "order_placed"
+      "outcome": "order_placed",
+      "summary": "Order placed for 19 pieces of Parachute Coconut Oil 200 ml. Total value ₹1,596."
      },
      "result": {
       "ok": true,
       "instruction": "The call has ended. If you have not said goodbye yet, say one short goodbye; otherwise say nothing more."
      },
-     "turn": 3
+     "turn": 4
     }
    ],
-   "retailer_audio": "/static/replays/stock-and-english/03-retailer.wav",
-   "agent_audio": "/static/replays/stock-and-english/03-agent.wav"
+   "retailer_audio": "/static/replays/stock-and-english/04-retailer.wav",
+   "agent_audio": "/static/replays/stock-and-english/04-agent.wav"
   }
  ],
  "final_state": {
-  "call_id": "CALL-E62912AB",
+  "call_id": "CALL-0FB8084E",
   "retailer_id": "R039",
-  "distributor_id": "D003",
+  "distributor_id": "D004",
   "identity": "confirmed",
   "language": "English",
   "lang_code": "en-IN",
   "order": {
    "lines": [
     {
-     "sku_id": "P001",
-     "product": "Parachute Coconut Oil 100 ml",
-     "quantity": 11,
-     "selling_unit": "Bottle",
-     "unit_price_inr": 43,
-     "line_value_inr": 473
+     "sku_id": "P002",
+     "product": "Parachute Coconut Oil 200 ml",
+     "quantity": 19,
+     "selling_unit": "piece",
+     "unit_price_inr": 84,
+     "line_value_inr": 1596
     }
    ],
-   "total_units": 11,
-   "order_value_inr": 473,
+   "total_units": 19,
+   "order_value_inr": 1596,
    "status": "confirmed",
    "read_back_current": true
   },
   "order_record": {
-   "recorded_at": "2026-11-27T17:03:58",
-   "order_id": "SO-FC3DAA84A6",
-   "call_id": "CALL-E62912AB",
+   "recorded_at": "2026-11-28T23:04:06",
+   "order_id": "SO-19468462FC",
+   "call_id": "CALL-0FB8084E",
    "retailer_id": "R039",
-   "retailer_name": "Sharma General Store",
-   "distributor_id": "D003",
-   "order_date": "2026-11-26",
+   "retailer_name": "Anand Stores",
+   "distributor_id": "D004",
+   "order_date": "2026-11-20",
    "channel": "AI_TELECALL",
    "language": "English",
    "lines": [
     {
      "line_no": 1,
-     "sku_id": "P001",
-     "product": "Parachute Coconut Oil 100 ml",
-     "quantity": 11,
-     "selling_unit": "Bottle",
-     "unit_price_inr": 43,
-     "line_value_inr": 473
+     "sku_id": "P002",
+     "product": "Parachute Coconut Oil 200 ml",
+     "quantity": 19,
+     "selling_unit": "piece",
+     "unit_price_inr": 84,
+     "line_value_inr": 1596
     }
    ],
-   "total_units": 11,
-   "order_value_inr": 473,
+   "total_units": 19,
+   "order_value_inr": 1596,
    "pricing_basis": "Distributor_Billing_Price_INR",
    "currency": "INR",
    "confirmation_status": "CONFIRMED_BY_RETAILER",
-   "retailer_confirmation_quote": "Yes, please confirm the order for 11 bottles at 473 rupees.",
+   "retailer_confirmation_quote": "Yes, that's correct.",
    "stock_snapshot_date": "2026-11-20"
   },
   "records": [],

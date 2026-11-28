@@ -63,6 +63,7 @@ class CallSession:
     outcome: str | None = None
     ended: bool = False
     turn: int = 0                           # retailer turn number (0 = opening)
+    not_owner_said: str | None = None       # this turn's words saying the speaker is not the owner (set by the agent loop)
 
     def __post_init__(self):
         self.r = self.store.retailer(self.retailer_id)
@@ -138,6 +139,11 @@ class CallSession:
     def t_verify_identity(self, status: str) -> dict:
         if status not in ("confirmed", "wrong_person", "unsure"):
             return {"ok": False, "error": "status must be confirmed | wrong_person | unsure"}
+        if status == "confirmed" and self.not_owner_said:
+            # Privacy is enforced in code: someone who says they are the owner's son, wife or staff is not the owner.
+            return {"ok": False, "error": "SPEAKER_SAID_NOT_OWNER", "heard": self.not_owner_said,
+                    "instruction": "The person said they are not the owner. Call verify_identity('wrong_person'), reveal NO "
+                                   "account or order details, ask when the owner can be reached, and end politely."}
         self.identity = "confirmed" if status == "confirmed" else ("wrong_person" if status == "wrong_person" else "unverified")
         if status == "wrong_person":
             return {"ok": True, "instruction": "Apologise, do NOT reveal any account or order details, you may ask "
